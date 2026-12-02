@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNTkwNjMzMDE2NTQwOTczNDEzMCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzQxMzBkOWY4YmYwOTdhNmNfY2M5YmE0MGFfbWFkbC1zdHVkeS1tYW51YWwuaHRtbC11bmRlZmluZWQifSwiZXhwIjoxNzk2MTgxNjkyLCJpYXQiOjE3OTYxNzgwOTIsImFsZyI6IlJTMjU2In0.VJqcy26-aDotQMfgXIDDGHbsc-_eBqNc3hpANDl760Sb2f194VYamcqduTZQStrsKiGTIsteoE4T1oCS88FZRIOPwnb0V7zatkUnZOW_K_EEK59zNgm39FEdnVzHL2znsEzdqhAceyBfzQeO6JmlhzQnDjApxBe_VF3WbrNnbv1MS6NCIMvpElY2ljjtg7ptnBIYqUSuzjSTi7_DLb5XLvQK1BKWbOVZOn-0EQIaeaofwYeLlnT7xGdIMjviFL9YWvkeY3acf94PXl3y522oD5ew9Abl3ukxUp4sEMFkNOohmrfq3xnqCfjiH-QNaGcpugOAr9SRb6h_OmjDRhQGAg","c_4130d9f8bf097a6c_cc9ba40a_madl-study-manual.html-undefined")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MADL Study Manual — Mobile Application Development Lab (Weeks 1–10)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121826;
+      --bg-card: #151c2c;
+      --bg-code: #0d121d;
+      --border: #232d42;
+      --border-strong: #32405e;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-strong: #0ea5e9;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --tok-tag: #38bdf8;
+      --tok-attr: #c084fc;
+      --tok-str: #4ade80;
+      --tok-num: #fb923c;
+      --tok-kw: #f472b6;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --code-size: 13.5px;
+    }
+
+    html.light {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-strong: #0369a1;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --tok-tag: #0369a1;
+      --tok-attr: #7c3aed;
+      --tok-str: #15803d;
+      --tok-num: #c2410c;
+      --tok-kw: #be185d;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 30px 7px 12px;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1400px;
+      margin: 0 auto;
+      min-height: calc(100vh - 61px);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      position: sticky;
+      top: 61px;
+      height: calc(100vh - 61px);
+      overflow-y: auto;
+      background: var(--bg-elev);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 0 10px 8px;
+    }
+
+    .week-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .week-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .week-btn:hover {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .week-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+      font-weight: 700;
+    }
+
+    .week-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .week-btn.active .week-count {
+      background: var(--accent-strong);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .mobile-weeks {
+      display: none;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .mobile-weeks::-webkit-scrollbar { display: none; }
+
+    .mobile-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mobile-pill.active {
+      background: var(--accent-strong);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .main {
+      padding: 24px 28px 60px;
+      min-width: 0;
+    }
+
+    .week-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .week-subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .week-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .exp-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .code-container {
+      background: var(--bg-code);
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-container.collapsed {
+      display: none;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: var(--code-size);
+      line-height: 1.55;
+      tab-size: 2;
+      color: var(--text);
+    }
+
+    .code-line {
+      display: block;
+      min-height: 1.55em;
+    }
+
+    .line-num {
+      display: inline-block;
+      width: 34px;
+      margin-right: 14px;
+      text-align: right;
+      color: var(--text-dim);
+      user-select: none;
+      opacity: 0.65;
+      font-size: 12px;
+    }
+
+    body.hide-line-nums .line-num {
+      display: none;
+    }
+
+    .tok-tag { color: var(--tok-tag); font-weight: 600; }
+    .tok-attr { color: var(--tok-attr); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-weeks {
+        display: flex;
+      }
+      .main {
+        padding: 18px 14px 48px;
+      }
+      .search-input {
+        width: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">MAD</div>
+      <div>
+        <h1 class="brand-title">MADL Study Manual</h1>
+        <p class="brand-sub">Mobile Application Development Lab • Weeks 1–10 • 10 Clean Codes (No Comments)</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search app or code..." aria-label="Search programs">
+        <button id="clearSearchBtn" class="search-clear" type="button" title="Clear search">×</button>
+      </div>
+      <button id="lineNumBtn" class="btn" type="button" title="Toggle line numbers"># Lines</button>
+      <button id="fontDownBtn" class="btn" type="button" title="Decrease font size">A-</button>
+      <button id="fontUpBtn" class="btn" type="button" title="Increase font size">A+</button>
+      <button id="themeBtn" class="btn" type="button" title="Toggle theme">Light</button>
+      <button id="downloadHtmlBtn" class="btn btn-primary" type="button" title="Download index.html for GitHub Pages">Download index.html</button>
+    </div>
+  </header>
+
+  <nav id="mobileWeeks" class="mobile-weeks" aria-label="Select week"><button class="mobile-pill " data-week="all" type="button">All (10)</button><button class="mobile-pill active" data-week="1" type="button">Week 1</button><button class="mobile-pill " data-week="2" type="button">Week 2</button><button class="mobile-pill " data-week="3" type="button">Week 3</button><button class="mobile-pill " data-week="4" type="button">Week 4</button><button class="mobile-pill " data-week="5" type="button">Week 5</button><button class="mobile-pill " data-week="6" type="button">Week 6</button><button class="mobile-pill " data-week="7" type="button">Week 7</button><button class="mobile-pill " data-week="8" type="button">Week 8</button><button class="mobile-pill " data-week="9" type="button">Week 9</button><button class="mobile-pill " data-week="10" type="button">Week 10</button></nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Lab Weeks</div>
+      <div id="weekNav" class="week-nav"><button class="week-btn " data-week="all" type="button"><span>All Weeks</span><span class="week-count">10</span></button><button class="week-btn active" data-week="1" type="button"><span>Week 1</span><span class="week-count">1</span></button><button class="week-btn " data-week="2" type="button"><span>Week 2</span><span class="week-count">1</span></button><button class="week-btn " data-week="3" type="button"><span>Week 3</span><span class="week-count">1</span></button><button class="week-btn " data-week="4" type="button"><span>Week 4</span><span class="week-count">1</span></button><button class="week-btn " data-week="5" type="button"><span>Week 5</span><span class="week-count">1</span></button><button class="week-btn " data-week="6" type="button"><span>Week 6</span><span class="week-count">1</span></button><button class="week-btn " data-week="7" type="button"><span>Week 7</span><span class="week-count">1</span></button><button class="week-btn " data-week="8" type="button"><span>Week 8</span><span class="week-count">1</span></button><button class="week-btn " data-week="9" type="button"><span>Week 9</span><span class="week-count">1</span></button><button class="week-btn " data-week="10" type="button"><span>Week 10</span><span class="week-count">1</span></button></div>
+    </aside>
+
+    <main class="main">
+      <div id="weekHeader" class="week-header"><div><h2 class="week-title">Week 1 — Food Ordering Application</h2><p class="week-subtitle">Welcome screen, login/register, navigation drawer, profile, favorites &amp; menu</p></div><div class="week-actions"><button id="copyWeekBtn" class="btn btn-primary" type="button">Copy Week 1 Code</button></div></div>
+      <div id="cardsContainer" class="cards"><article class="card" id="prog-1-1"><div class="card-header"><div class="card-meta"><span class="exp-badge">Week 1</span><h3 class="card-title">Food Ordering Application</h3><span class="tag-pill">HTML &amp; CSS • 120 lines</span></div><div class="card-actions"><button class="btn btn-primary copy-code-btn" data-id="1.1" type="button">Copy Code</button><button class="btn dl-html-btn" data-id="1.1" type="button">.html</button><button class="btn toggle-card-btn" data-id="1.1" type="button">Hide</button></div></div><div class="code-container "><pre><code><span class="code-line"><span class="line-num">1</span><span class="tok-tag">&lt;!DOCTYPE</span> html<span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">2</span><span class="tok-tag">&lt;html</span> <span class="tok-attr">lang</span>=<span class="tok-str">"en"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">3</span>  <span class="tok-tag">&lt;head</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">4</span>    <span class="tok-tag">&lt;meta</span> <span class="tok-attr">charset</span>=<span class="tok-str">"UTF-8"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">5</span>    <span class="tok-tag">&lt;title</span><span class="tok-tag">&gt;</span>Food Delivery App<span class="tok-tag">&lt;/title</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">6</span>    <span class="tok-tag">&lt;style</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">7</span>      body {</span><span class="code-line"><span class="line-num">8</span><span class="tok-attr">        margin</span>: <span class="tok-num">0</span>;</span><span class="code-line"><span class="line-num">9</span><span class="tok-attr">        font-family</span>: Arial, sans-serif;</span><span class="code-line"><span class="line-num">10</span><span class="tok-attr">        background-color</span>: <span class="tok-num">#f9f9f9</span>;</span><span class="code-line"><span class="line-num">11</span><span class="tok-attr">        color</span>: <span class="tok-num">#333</span>;</span><span class="code-line"><span class="line-num">12</span>      }</span><span class="code-line"><span class="line-num">13</span>      .welcome {</span><span class="code-line"><span class="line-num">14</span><span class="tok-attr">        height</span>: <span class="tok-num">100vh</span>;</span><span class="code-line"><span class="line-num">15</span><span class="tok-attr">        display</span>: flex;</span><span class="code-line"><span class="line-num">16</span><span class="tok-attr">        justify-content</span>: center;</span><span class="code-line"><span class="line-num">17</span><span class="tok-attr">        align-items</span>: center;</span><span class="code-line"><span class="line-num">18</span><span class="tok-attr">        background</span>: linear-gradient(<span class="tok-num">135deg</span>, <span class="tok-num">#ff5722</span>, <span class="tok-num">#e91e63</span>);</span><span class="code-line"><span class="line-num">19</span><span class="tok-attr">        color</span>: <span class="tok-num">#fff</span>;</span><span class="code-line"><span class="line-num">20</span><span class="tok-attr">        font-size</span>: <span class="tok-num">2em</span>;</span><span class="code-line"><span class="line-num">21</span><span class="tok-attr">        font-weight</span>: bold;</span><span class="code-line"><span class="line-num">22</span>      }</span><span class="code-line"><span class="line-num">23</span>      .form-page {</span><span class="code-line"><span class="line-num">24</span><span class="tok-attr">        max-width</span>: <span class="tok-num">400px</span>;</span><span class="code-line"><span class="line-num">25</span><span class="tok-attr">        margin</span>: <span class="tok-num">50px</span> auto;</span><span class="code-line"><span class="line-num">26</span><span class="tok-attr">        padding</span>: <span class="tok-num">20px</span>;</span><span class="code-line"><span class="line-num">27</span><span class="tok-attr">        border</span>: <span class="tok-num">1px</span> solid <span class="tok-num">#ddd</span>;</span><span class="code-line"><span class="line-num">28</span><span class="tok-attr">        border-radius</span>: <span class="tok-num">8px</span>;</span><span class="code-line"><span class="line-num">29</span><span class="tok-attr">        background</span>: <span class="tok-num">#fff</span>;</span><span class="code-line"><span class="line-num">30</span>      }</span><span class="code-line"><span class="line-num">31</span>      .nav-drawer {</span><span class="code-line"><span class="line-num">32</span><span class="tok-attr">        width</span>: <span class="tok-num">220px</span>;</span><span class="code-line"><span class="line-num">33</span><span class="tok-attr">        height</span>: <span class="tok-num">100vh</span>;</span><span class="code-line"><span class="line-num">34</span><span class="tok-attr">        background</span>: <span class="tok-num">#333</span>;</span><span class="code-line"><span class="line-num">35</span><span class="tok-attr">        color</span>: <span class="tok-num">#fff</span>;</span><span class="code-line"><span class="line-num">36</span><span class="tok-attr">        position</span>: fixed;</span><span class="code-line"><span class="line-num">37</span><span class="tok-attr">        top</span>: <span class="tok-num">0</span>;</span><span class="code-line"><span class="line-num">38</span><span class="tok-attr">        left</span>: <span class="tok-num">0</span>;</span><span class="code-line"><span class="line-num">39</span><span class="tok-attr">        padding</span>: <span class="tok-num">20px</span>;</span><span class="code-line"><span class="line-num">40</span>      }</span><span class="code-line"><span class="line-num">41</span>      .nav-drawer h3 {</span><span class="code-line"><span class="line-num">42</span><span class="tok-attr">        margin-bottom</span>: <span class="tok-num">20px</span>;</span><span class="code-line"><span class="line-num">43</span><span class="tok-attr">        text-align</span>: center;</span><span class="code-line"><span class="line-num">44</span>      }</span><span class="code-line"><span class="line-num">45</span>      .nav-links a {</span><span class="code-line"><span class="line-num">46</span><span class="tok-attr">        display</span>: block;</span><span class="code-line"><span class="line-num">47</span><span class="tok-attr">        color</span>: <span class="tok-num">#fff</span>;</span><span class="code-line"><span class="line-num">48</span><span class="tok-attr">        text-decoration</span>: none;</span><span class="code-line"><span class="line-num">49</span><span class="tok-attr">        padding</span>: <span class="tok-num">10px</span> <span class="tok-num">0</span>;</span><span class="code-line"><span class="line-num">50</span><span class="tok-attr">        border-bottom</span>: <span class="tok-num">1px</span> solid <span class="tok-num">#444</span>;</span><span class="code-line"><span class="line-num">51</span>      }</span><span class="code-line"><span class="line-num">52</span>      .cart-item {</span><span class="code-line"><span class="line-num">53</span><span class="tok-attr">        display</span>: flex;</span><span class="code-line"><span class="line-num">54</span><span class="tok-attr">        justify-content</span>: space-between;</span><span class="code-line"><span class="line-num">55</span><span class="tok-attr">        padding</span>: <span class="tok-num">10px</span>;</span><span class="code-line"><span class="line-num">56</span><span class="tok-attr">        border-bottom</span>: <span class="tok-num">1px</span> solid <span class="tok-num">#ddd</span>;</span><span class="code-line"><span class="line-num">57</span>      }</span><span class="code-line"><span class="line-num">58</span>      .cart-total {</span><span class="code-line"><span class="line-num">59</span><span class="tok-attr">        text-align</span>: right;</span><span class="code-line"><span class="line-num">60</span><span class="tok-attr">        font-weight</span>: bold;</span><span class="code-line"><span class="line-num">61</span><span class="tok-attr">        margin-top</span>: <span class="tok-num">20px</span>;</span><span class="code-line"><span class="line-num">62</span>      }</span><span class="code-line"><span class="line-num">63</span>    <span class="tok-tag">&lt;/style</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">64</span>  <span class="tok-tag">&lt;/head</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">65</span>  <span class="tok-tag">&lt;body</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">66</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"welcome"</span><span class="tok-tag">&gt;</span> Foodie Express <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">67</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"form-page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"login"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">68</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>Login<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">69</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"text"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Mobile Number"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">70</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"password"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Password"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">71</span>      <span class="tok-tag">&lt;button</span><span class="tok-tag">&gt;</span>Login<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">72</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#forgot"</span><span class="tok-tag">&gt;</span>Forgot Password?<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">73</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#register"</span><span class="tok-tag">&gt;</span>New User? Register<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">74</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">75</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"form-page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"register"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">76</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>Register<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">77</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"text"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Name"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">78</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"text"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Mobile Number"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">79</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"text"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Address"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">80</span>      <span class="tok-tag">&lt;input</span> <span class="tok-attr">type</span>=<span class="tok-str">"password"</span> <span class="tok-attr">placeholder</span>=<span class="tok-str">"Password"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">81</span>      <span class="tok-tag">&lt;button</span><span class="tok-tag">&gt;</span>Sign Up<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">82</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">83</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"nav-drawer"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">84</span>      <span class="tok-tag">&lt;h3</span><span class="tok-tag">&gt;</span> Foodie Express<span class="tok-tag">&lt;/h3</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">85</span>      <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"nav-links"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">86</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#home"</span><span class="tok-tag">&gt;</span>Home<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">87</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#profile"</span><span class="tok-tag">&gt;</span>User Profile<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">88</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#favorites"</span><span class="tok-tag">&gt;</span>Favorite Restaurants<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">89</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#orders"</span><span class="tok-tag">&gt;</span>Order History<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">90</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#faq"</span><span class="tok-tag">&gt;</span>FAQs<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">91</span>        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-str">"#login"</span><span class="tok-tag">&gt;</span>Log Out<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">92</span>      <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">93</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">94</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"home"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">95</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>Home<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">96</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span>Welcome to Foodie Express! Explore restaurants and order your favorite meals.<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">97</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">98</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"profile"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">99</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>My Profile<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">100</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span>Name: John Doe<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">101</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span>Phone: 9876543210<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">102</span>      <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span>Address: Hyderabad<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">103</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">104</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"favorites"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">105</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>Favorite Restaurants<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">106</span>      <span class="tok-tag">&lt;ul</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">107</span>        <span class="tok-tag">&lt;li</span><span class="tok-tag">&gt;</span>Pizza Palace<span class="tok-tag">&lt;/li</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">108</span>        <span class="tok-tag">&lt;li</span><span class="tok-tag">&gt;</span>Biryani Hub<span class="tok-tag">&lt;/li</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">109</span>        <span class="tok-tag">&lt;li</span><span class="tok-tag">&gt;</span>Sushi World<span class="tok-tag">&lt;/li</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">110</span>      <span class="tok-tag">&lt;/ul</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">111</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">112</span>    <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"page"</span> <span class="tok-attr">id</span>=<span class="tok-str">"restaurant"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">113</span>      <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span>Restaurant Menu<span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">114</span>      <span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-str">"menu-item"</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">115</span>        <span class="tok-tag">&lt;span</span><span class="tok-tag">&gt;</span>Margherita Pizza - ₹250<span class="tok-tag">&lt;/span</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">116</span>        <span class="tok-tag">&lt;button</span><span class="tok-tag">&gt;</span>Add to Cart<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">117</span>      <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">118</span>    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">119</span>  <span class="tok-tag">&lt;/body</span><span class="tok-tag">&gt;</span></span><span class="code-line"><span class="line-num">120</span><span class="tok-tag">&lt;/html</span><span class="tok-tag">&gt;</span></span></code></pre></div></article></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const WEEKS_DATA = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("W3sid2VlayI6IDEsICJ0aXRsZSI6ICJXZWVrIDEg4oCUIEZvb2QgT3JkZXJpbmcgQXBwbGljYXRpb24iLCAic3VidGl0bGUiOiAiV2VsY29tZSBzY3JlZW4sIGxvZ2luL3JlZ2lzdGVyLCBuYXZpZ2F0aW9uIGRyYXdlciwgcHJvZmlsZSwgZmF2b3JpdGVzICYgbWVudSIsICJwcm9ncmFtcyI6IFt7ImlkIjogIjEuMSIsICJ0aXRsZSI6ICJGb29kIE9yZGVyaW5nIEFwcGxpY2F0aW9uIiwgInRhZyI6ICJIVE1MICYgQ1NTIiwgImxpbmVzIjogMTIwLCAiY29kZSI6ICI8IURPQ1RZUEUgaHRtbD5cbjxodG1sIGxhbmc9XCJlblwiPlxuICA8aGVhZD5cbiAgICA8bWV0YSBjaGFyc2V0PVwiVVRGLThcIj5cbiAgICA8dGl0bGU+Rm9vZCBEZWxpdmVyeSBBcHA8L3RpdGxlPlxuICAgIDxzdHlsZT5cbiAgICAgIGJvZHkge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2Y5ZjlmOTtcbiAgICAgICAgY29sb3I6ICMzMzM7XG4gICAgICB9XG4gICAgICAud2VsY29tZSB7XG4gICAgICAgIGhlaWdodDogMTAwdmg7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyO1xuICAgICAgICBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjZmY1NzIyLCAjZTkxZTYzKTtcbiAgICAgICAgY29sb3I6ICNmZmY7XG4gICAgICAgIGZvbnQtc2l6ZTogMmVtO1xuICAgICAgICBmb250LXdlaWdodDogYm9sZDtcbiAgICAgIH1cbiAgICAgIC5mb3JtLXBhZ2Uge1xuICAgICAgICBtYXgtd2lkdGg6IDQwMHB4O1xuICAgICAgICBtYXJnaW46IDUwcHggYXV0bztcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgI2RkZDtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogOHB4O1xuICAgICAgICBiYWNrZ3JvdW5kOiAjZmZmO1xuICAgICAgfVxuICAgICAgLm5hdi1kcmF3ZXIge1xuICAgICAgICB3aWR0aDogMjIwcHg7XG4gICAgICAgIGhlaWdodDogMTAwdmg7XG4gICAgICAgIGJhY2tncm91bmQ6ICMzMzM7XG4gICAgICAgIGNvbG9yOiAjZmZmO1xuICAgICAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgICAgIHRvcDogMDtcbiAgICAgICAgbGVmdDogMDtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgIH1cbiAgICAgIC5uYXYtZHJhd2VyIGgzIHtcbiAgICAgICAgbWFyZ2luLWJvdHRvbTogMjBweDtcbiAgICAgICAgdGV4dC1hbGlnbjogY2VudGVyO1xuICAgICAgfVxuICAgICAgLm5hdi1saW5rcyBhIHtcbiAgICAgICAgZGlzcGxheTogYmxvY2s7XG4gICAgICAgIGNvbG9yOiAjZmZmO1xuICAgICAgICB0ZXh0LWRlY29yYXRpb246IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMDtcbiAgICAgICAgYm9yZGVyLWJvdHRvbTogMXB4IHNvbGlkICM0NDQ7XG4gICAgICB9XG4gICAgICAuY2FydC1pdGVtIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuO1xuICAgICAgICBwYWRkaW5nOiAxMHB4O1xuICAgICAgICBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2RkZDtcbiAgICAgIH1cbiAgICAgIC5jYXJ0LXRvdGFsIHtcbiAgICAgICAgdGV4dC1hbGlnbjogcmlnaHQ7XG4gICAgICAgIGZvbnQtd2VpZ2h0OiBib2xkO1xuICAgICAgICBtYXJnaW4tdG9wOiAyMHB4O1xuICAgICAgfVxuICAgIDwvc3R5bGU+XG4gIDwvaGVhZD5cbiAgPGJvZHk+XG4gICAgPGRpdiBjbGFzcz1cIndlbGNvbWVcIj4gRm9vZGllIEV4cHJlc3MgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cImZvcm0tcGFnZVwiIGlkPVwibG9naW5cIj5cbiAgICAgIDxoMj5Mb2dpbjwvaDI+XG4gICAgICA8aW5wdXQgdHlwZT1cInRleHRcIiBwbGFjZWhvbGRlcj1cIk1vYmlsZSBOdW1iZXJcIj5cbiAgICAgIDxpbnB1dCB0eXBlPVwicGFzc3dvcmRcIiBwbGFjZWhvbGRlcj1cIlBhc3N3b3JkXCI+XG4gICAgICA8YnV0dG9uPkxvZ2luPC9idXR0b24+XG4gICAgICA8cD48YSBocmVmPVwiI2ZvcmdvdFwiPkZvcmdvdCBQYXNzd29yZD88L2E+PC9wPlxuICAgICAgPHA+PGEgaHJlZj1cIiNyZWdpc3RlclwiPk5ldyBVc2VyPyBSZWdpc3RlcjwvYT48L3A+XG4gICAgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cImZvcm0tcGFnZVwiIGlkPVwicmVnaXN0ZXJcIj5cbiAgICAgIDxoMj5SZWdpc3RlcjwvaDI+XG4gICAgICA8aW5wdXQgdHlwZT1cInRleHRcIiBwbGFjZWhvbGRlcj1cIk5hbWVcIj5cbiAgICAgIDxpbnB1dCB0eXBlPVwidGV4dFwiIHBsYWNlaG9sZGVyPVwiTW9iaWxlIE51bWJlclwiPlxuICAgICAgPGlucHV0IHR5cGU9XCJ0ZXh0XCIgcGxhY2Vob2xkZXI9XCJBZGRyZXNzXCI+XG4gICAgICA8aW5wdXQgdHlwZT1cInBhc3N3b3JkXCIgcGxhY2Vob2xkZXI9XCJQYXNzd29yZFwiPlxuICAgICAgPGJ1dHRvbj5TaWduIFVwPC9idXR0b24+XG4gICAgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cIm5hdi1kcmF3ZXJcIj5cbiAgICAgIDxoMz4gRm9vZGllIEV4cHJlc3M8L2gzPlxuICAgICAgPGRpdiBjbGFzcz1cIm5hdi1saW5rc1wiPlxuICAgICAgICA8YSBocmVmPVwiI2hvbWVcIj5Ib21lPC9hPlxuICAgICAgICA8YSBocmVmPVwiI3Byb2ZpbGVcIj5Vc2VyIFByb2ZpbGU8L2E+XG4gICAgICAgIDxhIGhyZWY9XCIjZmF2b3JpdGVzXCI+RmF2b3JpdGUgUmVzdGF1cmFudHM8L2E+XG4gICAgICAgIDxhIGhyZWY9XCIjb3JkZXJzXCI+T3JkZXIgSGlzdG9yeTwvYT5cbiAgICAgICAgPGEgaHJlZj1cIiNmYXFcIj5GQVFzPC9hPlxuICAgICAgICA8YSBocmVmPVwiI2xvZ2luXCI+TG9nIE91dDwvYT5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICAgIDxkaXYgY2xhc3M9XCJwYWdlXCIgaWQ9XCJob21lXCI+XG4gICAgICA8aDI+SG9tZTwvaDI+XG4gICAgICA8cD5XZWxjb21lIHRvIEZvb2RpZSBFeHByZXNzISBFeHBsb3JlIHJlc3RhdXJhbnRzIGFuZCBvcmRlciB5b3VyIGZhdm9yaXRlIG1lYWxzLjwvcD5cbiAgICA8L2Rpdj5cbiAgICA8ZGl2IGNsYXNzPVwicGFnZVwiIGlkPVwicHJvZmlsZVwiPlxuICAgICAgPGgyPk15IFByb2ZpbGU8L2gyPlxuICAgICAgPHA+TmFtZTogSm9obiBEb2U8L3A+XG4gICAgICA8cD5QaG9uZTogOTg3NjU0MzIxMDwvcD5cbiAgICAgIDxwPkFkZHJlc3M6IEh5ZGVyYWJhZDwvcD5cbiAgICA8L2Rpdj5cbiAgICA8ZGl2IGNsYXNzPVwicGFnZVwiIGlkPVwiZmF2b3JpdGVzXCI+XG4gICAgICA8aDI+RmF2b3JpdGUgUmVzdGF1cmFudHM8L2gyPlxuICAgICAgPHVsPlxuICAgICAgICA8bGk+UGl6emEgUGFsYWNlPC9saT5cbiAgICAgICAgPGxpPkJpcnlhbmkgSHViPC9saT5cbiAgICAgICAgPGxpPlN1c2hpIFdvcmxkPC9saT5cbiAgICAgIDwvdWw+XG4gICAgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cInBhZ2VcIiBpZD1cInJlc3RhdXJhbnRcIj5cbiAgICAgIDxoMj5SZXN0YXVyYW50IE1lbnU8L2gyPlxuICAgICAgPGRpdiBjbGFzcz1cIm1lbnUtaXRlbVwiPlxuICAgICAgICA8c3Bhbj5NYXJnaGVyaXRhIFBpenphIC0g4oK5MjUwPC9zcGFuPlxuICAgICAgICA8YnV0dG9uPkFkZCB0byBDYXJ0PC9idXR0b24+XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgPC9ib2R5PlxuPC9odG1sPiJ9XX0sIHsid2VlayI6IDIsICJ0aXRsZSI6ICJXZWVrIDIg4oCUIE11c2ljIFBsYXllciBBcHBsaWNhdGlvbiIsICJzdWJ0aXRsZSI6ICJTcGxhc2ggc2NyZWVuLCBuYXZpZ2F0aW9uIGRyYXdlciwgc29uZyBzY3JlZW5zICYgbm93LXBsYXlpbmcgYmFyIiwgInByb2dyYW1zIjogW3siaWQiOiAiMi4xIiwgInRpdGxlIjogIk11c2ljIFBsYXllciBBcHBsaWNhdGlvbiIsICJ0YWciOiAiSFRNTCAmIENTUyIsICJsaW5lcyI6IDExMywgImNvZGUiOiAiPCFET0NUWVBFIGh0bWw+XG48aHRtbCBsYW5nPVwiZW5cIj5cbiAgPGhlYWQ+XG4gICAgPG1ldGEgY2hhcnNldD1cIlVURi04XCI+XG4gICAgPHRpdGxlPk11c2ljIFBsYXllciBBcHBsaWNhdGlvbjwvdGl0bGU+XG4gICAgPHN0eWxlPlxuICAgICAgYm9keSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgZm9udC1mYW1pbHk6IEFyaWFsLCBzYW5zLXNlcmlmO1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDAwMzJhO1xuICAgICAgICBjb2xvcjogI2ZmZjtcbiAgICAgIH1cbiAgICAgIC5zcGxhc2gge1xuICAgICAgICBoZWlnaHQ6IDEwMHZoO1xuICAgICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgIzliMmE1OCwgIzAwMDMyYSk7XG4gICAgICB9XG4gICAgICAuc3BsYXNoIGltZyB7XG4gICAgICAgIHdpZHRoOiAxNTBweDtcbiAgICAgICAgaGVpZ2h0OiAxNTBweDtcbiAgICAgIH1cbiAgICAgIC5uYXYtZHJhd2VyIHtcbiAgICAgICAgd2lkdGg6IDI1MHB4O1xuICAgICAgICBoZWlnaHQ6IDEwMHZoO1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMTExO1xuICAgICAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgICAgIHRvcDogMDtcbiAgICAgICAgbGVmdDogMDtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgIH1cbiAgICAgIC5uYXYtbG9nbyB7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgICAgbWFyZ2luLWJvdHRvbTogMzBweDtcbiAgICAgIH1cbiAgICAgIC5uYXYtbG9nbyBpbWcge1xuICAgICAgICB3aWR0aDogMTAwcHg7XG4gICAgICB9XG4gICAgICAubmF2LWxpbmtzIGEge1xuICAgICAgICBkaXNwbGF5OiBibG9jaztcbiAgICAgICAgY29sb3I6ICNmZmY7XG4gICAgICAgIHRleHQtZGVjb3JhdGlvbjogbm9uZTtcbiAgICAgICAgcGFkZGluZzogMTBweCAwO1xuICAgICAgICBib3JkZXItYm90dG9tOiAxcHggc29saWQgIzMzMztcbiAgICAgIH1cbiAgICAgIC5uYXYtbGlua3MgYTpob3ZlciB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICM5YjJhNTg7XG4gICAgICB9XG4gICAgICAuc2NyZWVuIHtcbiAgICAgICAgbWFyZ2luLWxlZnQ6IDI3MHB4O1xuICAgICAgICBwYWRkaW5nOiAyMHB4O1xuICAgICAgfVxuICAgICAgLnNjcmVlbiBoMiB7XG4gICAgICAgIGNvbG9yOiAjOWIyYTU4O1xuICAgICAgfVxuICAgICAgLm5vdy1wbGF5aW5nLWJhciB7XG4gICAgICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICAgICAgYm90dG9tOiAwO1xuICAgICAgICBsZWZ0OiAyNzBweDtcbiAgICAgICAgcmlnaHQ6IDA7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICMyMjI7XG4gICAgICAgIHBhZGRpbmc6IDEwcHg7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogc3BhY2UtYmV0d2VlbjtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgIH1cbiAgICAgIC5ub3ctcGxheWluZy1iYXIgYnV0dG9uIHtcbiAgICAgICAgYmFja2dyb3VuZDogIzliMmE1ODtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgICBjb2xvcjogI2ZmZjtcbiAgICAgICAgcGFkZGluZzogOHB4IDEycHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgIH1cbiAgICA8L3N0eWxlPlxuICA8L2hlYWQ+XG4gIDxib2R5PlxuICAgIDxkaXYgY2xhc3M9XCJzcGxhc2hcIj5cbiAgICAgIDxpbWcgc3JjPVwibG9nby5wbmdcIiBhbHQ9XCJBcHAgTG9nb1wiPlxuICAgIDwvZGl2PlxuICAgIDxkaXYgY2xhc3M9XCJuYXYtZHJhd2VyXCI+XG4gICAgICA8ZGl2IGNsYXNzPVwibmF2LWxvZ29cIj5cbiAgICAgICAgPGltZyBzcmM9XCJsb2dvLnBuZ1wiIGFsdD1cIkFwcCBMb2dvXCI+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxkaXYgY2xhc3M9XCJuYXYtbGlua3NcIj5cbiAgICAgICAgPGEgaHJlZj1cIiNcIj5BbGwgU29uZ3M8L2E+XG4gICAgICAgIDxhIGhyZWY9XCIjXCI+RmF2b3JpdGVzPC9hPlxuICAgICAgICA8YSBocmVmPVwiI1wiPlNldHRpbmdzPC9hPlxuICAgICAgICA8YSBocmVmPVwiI1wiPkFib3V0IFVzPC9hPlxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cInNjcmVlblwiIGlkPVwiYWxsLXNvbmdzXCI+XG4gICAgICA8aDI+QWxsIFNvbmdzPC9oMj5cbiAgICAgIDxwPkxpc3Qgb2YgdHJhY2tzIHdpbGwgYXBwZWFyIGhlcmUuLi48L3A+XG4gICAgPC9kaXY+XG4gICAgPGRpdiBjbGFzcz1cInNjcmVlblwiIGlkPVwiZmF2b3JpdGVzXCI+XG4gICAgICA8aDI+RmF2b3JpdGVzPC9oMj5cbiAgICAgIDxwPllvdXIgZmF2b3JpdGUgc29uZ3Mgd2lsbCBhcHBlYXIgaGVyZS4uLjwvcD5cbiAgICA8L2Rpdj5cbiAgICA8ZGl2IGNsYXNzPVwic2NyZWVuXCIgaWQ9XCJzZXR0aW5nc1wiPlxuICAgICAgPGgyPlNldHRpbmdzPC9oMj5cbiAgICAgIDxwPkVuYWJsZS9EaXNhYmxlIFNoYWtlIHRvIENoYW5nZSBTb25nLi4uPC9wPlxuICAgIDwvZGl2PlxuICAgIDxkaXYgY2xhc3M9XCJzY3JlZW5cIiBpZD1cImFib3V0XCI+XG4gICAgICA8aDI+QWJvdXQgVXM8L2gyPlxuICAgICAgPHA+RGV2ZWxvcGVyIGluZm8gYW5kIGFwcCB2ZXJzaW9uLi4uPC9wPlxuICAgIDwvZGl2PlxuICAgIDxkaXYgY2xhc3M9XCJub3ctcGxheWluZy1iYXJcIj5cbiAgICAgIDxzcGFuPiBUcmFjayBOYW1lIC0gQXJ0aXN0PC9zcGFuPlxuICAgICAgPGJ1dHRvbj5QbGF5L1BhdXNlPC9idXR0b24+XG4gICAgPC9kaXY+XG4gIDwvYm9keT5cbjwvaHRtbD4ifV19LCB7IndlZWsiOiAzLCAidGl0bGUiOiAiV2VlayAzIOKAlCBTbWFydCBIZWFsdGggUHJlZGljdGlvbiIsICJzdWJ0aXRsZSI6ICJQYXRpZW50L0RvY3Rvci9BZG1pbiBzaWRlYmFyLCBkaXNlYXNlIHByZWRpY3Rpb24gJiBkb2N0b3Igc2VhcmNoIGZvcm1zIiwgInByb2dyYW1zIjogW3siaWQiOiAiMy4xIiwgInRpdGxlIjogIlNtYXJ0IEhlYWx0aCBQcmVkaWN0aW9uIiwgInRhZyI6ICJIVE1MICYgQ1NTIiwgImxpbmVzIjogMTE5LCAiY29kZSI6ICI8IURPQ1RZUEUgaHRtbD5cbjxodG1sIGxhbmc9XCJlblwiPlxuICA8aGVhZD5cbiAgICA8bWV0YSBjaGFyc2V0PVwiVVRGLThcIj5cbiAgICA8dGl0bGU+U21hcnQgSGVhbHRoIFByZWRpY3Rpb248L3RpdGxlPlxuICAgIDxzdHlsZT5cbiAgICAgIGJvZHkge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2U4ZjBmZTtcbiAgICAgICAgY29sb3I6ICMzMzM7XG4gICAgICB9XG4gICAgICBoZWFkZXIge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA3OGQ3O1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIHBhZGRpbmc6IDE1cHg7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgIH1cbiAgICAgIG5hdiB7XG4gICAgICAgIHdpZHRoOiAyNTBweDtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2Y0ZjRmNDtcbiAgICAgICAgcG9zaXRpb246IGZpeGVkO1xuICAgICAgICBoZWlnaHQ6IDEwMCU7XG4gICAgICAgIHBhZGRpbmctdG9wOiAyMHB4O1xuICAgICAgICBib3JkZXItcmlnaHQ6IDJweCBzb2xpZCAjY2NjO1xuICAgICAgfVxuICAgICAgbmF2IGEge1xuICAgICAgICBkaXNwbGF5OiBibG9jaztcbiAgICAgICAgY29sb3I6ICMzMzM7XG4gICAgICAgIHRleHQtZGVjb3JhdGlvbjogbm9uZTtcbiAgICAgICAgcGFkZGluZzogMTBweCAyMHB4O1xuICAgICAgICBtYXJnaW46IDVweCAwO1xuICAgICAgfVxuICAgICAgbmF2IGE6aG92ZXIge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA3OGQ3O1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICB9XG4gICAgICAuY29udGVudCB7XG4gICAgICAgIG1hcmdpbi1sZWZ0OiAyNzBweDtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgIH1cbiAgICAgIC5jYXJkIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogd2hpdGU7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDhweDtcbiAgICAgICAgYm94LXNoYWRvdzogMCAycHggNXB4IHJnYmEoMCwwLDAsMC4xKTtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgICAgbWFyZ2luLWJvdHRvbTogMjBweDtcbiAgICAgIH1cbiAgICAgIC5idG4ge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA3OGQ3O1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgICAgcGFkZGluZzogMTBweCAxNXB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICAgIH1cbiAgICAgIC5idG46aG92ZXIge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA1ZmEzO1xuICAgICAgfVxuICAgICAgaW5wdXQsIHNlbGVjdCwgdGV4dGFyZWEge1xuICAgICAgICB3aWR0aDogMTAwJTtcbiAgICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgICBtYXJnaW46IDhweCAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCAjY2NjO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICB9XG4gICAgPC9zdHlsZT5cbiAgPC9oZWFkPlxuICA8Ym9keT5cbiAgICA8aGVhZGVyPlxuICAgICAgPGgxPlNtYXJ0IEhlYWx0aCBQcmVkaWN0aW9uIFN5c3RlbTwvaDE+XG4gICAgPC9oZWFkZXI+XG4gICAgPG5hdj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+UGF0aWVudCBMb2dpbjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+UGF0aWVudCBSZWdpc3RyYXRpb248L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk15IERldGFpbHM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkRpc2Vhc2UgUHJlZGljdGlvbjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+U2VhcmNoIERvY3RvcjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RmVlZGJhY2s8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk5vdGlmaWNhdGlvbjwvYT5cbiAgICAgIDxocj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RG9jdG9yIExvZ2luPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5QYXRpZW50IERldGFpbHM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlByZXZpb3VzIENhc2UgSGlzdG9yeTwvYT5cbiAgICAgIDxocj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+QWRtaW4gTG9naW48L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkFkZCBEb2N0b3I8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkFkZCBEaXNlYXNlPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5WaWV3IERvY3RvcjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+VmlldyBEaXNlYXNlPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5WaWV3IFBhdGllbnQ8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlZpZXcgRmVlZGJhY2s8L2E+XG4gICAgPC9uYXY+XG4gICAgPGRpdiBjbGFzcz1cImNvbnRlbnRcIj5cbiAgICAgIDxkaXYgY2xhc3M9XCJjYXJkXCI+XG4gICAgICAgIDxoMj5XZWxjb21lIHRvIFNtYXJ0IEhlYWx0aCBQcmVkaWN0aW9uPC9oMj5cbiAgICAgICAgPHA+VGhpcyBhcHBsaWNhdGlvbiBoZWxwcyBwYXRpZW50cyBwcmVkaWN0IGRpc2Vhc2VzIGJhc2VkIG9uIHN5bXB0b21zIGFuZCBjb25uZWN0IHdpdGggZG9jdG9ycyBpbnN0YW50bHkuPC9wPlxuICAgICAgPC9kaXY+XG4gICAgICA8ZGl2IGNsYXNzPVwiY2FyZFwiPlxuICAgICAgICA8aDM+RGlzZWFzZSBQcmVkaWN0aW9uPC9oMz5cbiAgICAgICAgPGZvcm0+XG4gICAgICAgICAgPGxhYmVsPkVudGVyIFN5bXB0b21zOjwvbGFiZWw+XG4gICAgICAgICAgPHRleHRhcmVhIHBsYWNlaG9sZGVyPVwiZS5nLiwgZmV2ZXIsIGNvdWdoLCBoZWFkYWNoZVwiPjwvdGV4dGFyZWE+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPlByZWRpY3QgRGlzZWFzZTwvYnV0dG9uPlxuICAgICAgICA8L2Zvcm0+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxkaXYgY2xhc3M9XCJjYXJkXCI+XG4gICAgICAgIDxoMz5TZWFyY2ggRG9jdG9yPC9oMz5cbiAgICAgICAgPGZvcm0+XG4gICAgICAgICAgPGxhYmVsPkRvY3RvciBOYW1lOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJ0ZXh0XCIgcGxhY2Vob2xkZXI9XCJFbnRlciBuYW1lXCI+XG4gICAgICAgICAgPGxhYmVsPlNwZWNpYWxpemF0aW9uOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJ0ZXh0XCIgcGxhY2Vob2xkZXI9XCJlLmcuLCBDYXJkaW9sb2dpc3RcIj5cbiAgICAgICAgICA8YnV0dG9uIGNsYXNzPVwiYnRuXCI+U2VhcmNoPC9idXR0b24+XG4gICAgICAgIDwvZm9ybT5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICA8L2JvZHk+XG48L2h0bWw+In1dfSwgeyJ3ZWVrIjogNCwgInRpdGxlIjogIldlZWsgNCDigJQgSG9zdGVsIE1hbmFnZW1lbnQgQXBwbGljYXRpb24iLCAic3VidGl0bGUiOiAiUm9vbSBtYW5hZ2VtZW50LCBzdHVkZW50IGFsbG9jYXRpb24gJiBndWFyZGlhbiBwZXJtaXNzaW9uIHJlcXVlc3QiLCAicHJvZ3JhbXMiOiBbeyJpZCI6ICI0LjEiLCAidGl0bGUiOiAiSG9zdGVsIE1hbmFnZW1lbnQgQXBwbGljYXRpb24iLCAidGFnIjogIkhUTUwgJiBDU1MiLCAibGluZXMiOiAxMzAsICJjb2RlIjogIjwhRE9DVFlQRSBodG1sPlxuPGh0bWwgbGFuZz1cImVuXCI+XG4gIDxoZWFkPlxuICAgIDxtZXRhIGNoYXJzZXQ9XCJVVEYtOFwiPlxuICAgIDx0aXRsZT5Ib3N0ZWwgTWFuYWdlbWVudCBBcHBsaWNhdGlvbjwvdGl0bGU+XG4gICAgPHN0eWxlPlxuICAgICAgYm9keSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgZm9udC1mYW1pbHk6IEFyaWFsLHNhbnMtc2VyaWY7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNmMGY0Zjg7XG4gICAgICAgIGNvbG9yOiAjMzMzO1xuICAgICAgfVxuICAgICAgaGVhZGVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNDA4MDtcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7XG4gICAgICAgIHBhZGRpbmc6IDE1cHg7XG4gICAgICB9XG4gICAgICBuYXYge1xuICAgICAgICB3aWR0aDogMjUwcHg7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNlNmU2ZTY7XG4gICAgICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICAgICAgaGVpZ2h0OiAxMDAlO1xuICAgICAgICBwYWRkaW5nLXRvcDogMjBweDtcbiAgICAgICAgYm9yZGVyLXJpZ2h0OiAycHggc29saWQgI2NjYztcbiAgICAgIH1cbiAgICAgIG5hdiBhIHtcbiAgICAgICAgZGlzcGxheTogYmxvY2s7XG4gICAgICAgIGNvbG9yOiAjMzMzO1xuICAgICAgICB0ZXh0LWRlY29yYXRpb246IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMjBweDtcbiAgICAgICAgbWFyZ2luOiA1cHggMDtcbiAgICAgIH1cbiAgICAgIG5hdiBhOmhvdmVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNDA4MDtcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgfVxuICAgICAgLmNvbnRlbnQge1xuICAgICAgICBtYXJnaW4tbGVmdDogMjcwcHg7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICB9XG4gICAgICAuY2FyZCB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA4cHg7XG4gICAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDVweCByZ2JhKDAsMCwwLDAuMSk7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICAgIG1hcmdpbi1ib3R0b206IDIwcHg7XG4gICAgICB9XG4gICAgICAuYnRuIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNDA4MDtcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMTVweDtcbiAgICAgICAgY3Vyc29yOiBwb2ludGVyO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA1cHg7XG4gICAgICB9XG4gICAgICAuYnRuOmhvdmVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwMjY0ZDtcbiAgICAgIH1cbiAgICAgIGlucHV0LCBzZWxlY3QsIHRleHRhcmVhIHtcbiAgICAgICAgd2lkdGg6IDEwMCU7XG4gICAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgICAgbWFyZ2luOiA4cHggMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgI2NjYztcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgfVxuICAgIDwvc3R5bGU+XG4gIDwvaGVhZD5cbiAgPGJvZHk+XG4gICAgPGhlYWRlcj5cbiAgICAgIDxoMT5Ib3N0ZWwgTWFuYWdlbWVudCBTeXN0ZW08L2gxPlxuICAgIDwvaGVhZGVyPlxuICAgIDxuYXY+XG4gICAgICA8YSBocmVmPVwiI1wiPk1hbmFnZSBSb29tczwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+TWFuYWdlIFN0dWRlbnRzPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5WaWV3IEF0dGVuZGFuY2U8L2E+XG4gICAgICA8aHI+XG4gICAgICA8YSBocmVmPVwiI1wiPlN0dWRlbnQgTG9naW48L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlByb2ZpbGU8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkNoYW5nZSBQYXNzd29yZDwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+SG9tZSAoUVIgU2Nhbik8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlZpZXcgQXR0ZW5kYW5jZTwvYT5cbiAgICAgIDxocj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+R3VhcmRpYW4gTG9naW48L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlNlbmQgUGVybWlzc2lvbiBSZXF1ZXN0PC9hPlxuICAgICAgPGhyPlxuICAgICAgPGEgaHJlZj1cIiNcIj5XYXJkZW4gTG9naW48L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkFwcHJvdmUvUmVqZWN0IFJlcXVlc3RzPC9hPlxuICAgIDwvbmF2PlxuICAgIDxkaXYgY2xhc3M9XCJjb250ZW50XCI+XG4gICAgICA8ZGl2IGNsYXNzPVwiY2FyZFwiPlxuICAgICAgICA8aDI+V2VsY29tZSB0byBIb3N0ZWwgTWFuYWdlbWVudCBTeXN0ZW08L2gyPlxuICAgICAgICA8cD5UaGlzIGFwcGxpY2F0aW9uIGhlbHBzIGhvc3RlbCBhZG1pbnMgbWFuYWdlIHJvb21zLCBzdHVkZW50cywgYW5kIGF0dGVuZGFuY2UgZWZmaWNpZW50bHkuPC9wPlxuICAgICAgPC9kaXY+XG4gICAgICA8ZGl2IGNsYXNzPVwiY2FyZFwiPlxuICAgICAgICA8aDM+TWFuYWdlIFJvb21zPC9oMz5cbiAgICAgICAgPGZvcm0+XG4gICAgICAgICAgPGxhYmVsPlJvb20gVHlwZTo8L2xhYmVsPlxuICAgICAgICAgIDxzZWxlY3Q+XG4gICAgICAgICAgICA8b3B0aW9uPkdlbmVyYWwgUm9vbTwvb3B0aW9uPlxuICAgICAgICAgICAgPG9wdGlvbj5CZWRyb29tPC9vcHRpb24+XG4gICAgICAgICAgPC9zZWxlY3Q+XG4gICAgICAgICAgPGxhYmVsPk51bWJlciBvZiBCZWRzOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJudW1iZXJcIiBwbGFjZWhvbGRlcj1cIkVudGVyIG51bWJlciBvZiBiZWRzXCI+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPkFkZCBSb29tPC9idXR0b24+XG4gICAgICAgIDwvZm9ybT5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPk1hbmFnZSBTdHVkZW50czwvaDM+XG4gICAgICAgIDxmb3JtPlxuICAgICAgICAgIDxsYWJlbD5TdHVkZW50IE5hbWU6PC9sYWJlbD5cbiAgICAgICAgICA8aW5wdXQgdHlwZT1cInRleHRcIiBwbGFjZWhvbGRlcj1cIkVudGVyIHN0dWRlbnQgbmFtZVwiPlxuICAgICAgICAgIDxsYWJlbD5Sb29tIEFsbG9jYXRpb246PC9sYWJlbD5cbiAgICAgICAgICA8aW5wdXQgdHlwZT1cInRleHRcIiBwbGFjZWhvbGRlcj1cIkVudGVyIHJvb20gbnVtYmVyXCI+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPkFkZCBTdHVkZW50PC9idXR0b24+XG4gICAgICAgIDwvZm9ybT5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPkd1YXJkaWFuIFBlcm1pc3Npb24gUmVxdWVzdDwvaDM+XG4gICAgICAgIDxmb3JtPlxuICAgICAgICAgIDxsYWJlbD5QdXJwb3NlOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJ0ZXh0XCIgcGxhY2Vob2xkZXI9XCJFbnRlciByZWFzb24gZm9yIG91dGluZ1wiPlxuICAgICAgICAgIDxsYWJlbD5EdXJhdGlvbjo8L2xhYmVsPlxuICAgICAgICAgIDxpbnB1dCB0eXBlPVwidGV4dFwiIHBsYWNlaG9sZGVyPVwiRW50ZXIgZHVyYXRpb24gKGUuZy4sIDIgaG91cnMpXCI+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPlNlbmQgUmVxdWVzdDwvYnV0dG9uPlxuICAgICAgICA8L2Zvcm0+XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgPC9ib2R5PlxuPC9odG1sPiJ9XX0sIHsid2VlayI6IDUsICJ0aXRsZSI6ICJXZWVrIDUg4oCUIFN0YXkgU2FmZSBXb21lbiBTZWN1cml0eSBBcHBsaWNhdGlvbiIsICJzdWJ0aXRsZSI6ICJTY3JlYW0gYWxhcm0sIGZha2UgY2FsbCB0aW1lciAmIGVtZXJnZW5jeSBTT1MgZGlzdHJlc3Mgc2lnbmFsIiwgInByb2dyYW1zIjogW3siaWQiOiAiNS4xIiwgInRpdGxlIjogIlN0YXkgU2FmZSBXb21lbiBTZWN1cml0eSBBcHBsaWNhdGlvbiIsICJ0YWciOiAiSFRNTCAmIENTUyIsICJsaW5lcyI6IDEwMiwgImNvZGUiOiAiPCFET0NUWVBFIGh0bWw+XG48aHRtbCBsYW5nPVwiZW5cIj5cbiAgPGhlYWQ+XG4gICAgPG1ldGEgY2hhcnNldD1cIlVURi04XCI+XG4gICAgPHRpdGxlPlN0YXkgU2FmZSBXb21lbiBTZWN1cml0eTwvdGl0bGU+XG4gICAgPHN0eWxlPlxuICAgICAgYm9keSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgZm9udC1mYW1pbHk6IEFyaWFsLCBzYW5zLXNlcmlmO1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjZjhmOWZhO1xuICAgICAgICBjb2xvcjogIzMzMztcbiAgICAgIH1cbiAgICAgIGhlYWRlciB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNjMjE4NWI7XG4gICAgICAgIGNvbG9yOiB3aGl0ZTtcbiAgICAgICAgdGV4dC1hbGlnbjogY2VudGVyO1xuICAgICAgICBwYWRkaW5nOiAxNXB4O1xuICAgICAgfVxuICAgICAgbmF2IHtcbiAgICAgICAgd2lkdGg6IDI1MHB4O1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjZjFmMWYxO1xuICAgICAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgICAgIGhlaWdodDogMTAwJTtcbiAgICAgICAgcGFkZGluZy10b3A6IDIwcHg7XG4gICAgICAgIGJvcmRlci1yaWdodDogMnB4IHNvbGlkICNjY2M7XG4gICAgICB9XG4gICAgICAuY29udGVudCB7XG4gICAgICAgIG1hcmdpbi1sZWZ0OiAyNzBweDtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgIH1cbiAgICAgIC5jYXJkIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogd2hpdGU7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDhweDtcbiAgICAgICAgYm94LXNoYWRvdzogMCAycHggNXB4IHJnYmEoMCwwLDAsMC4xKTtcbiAgICAgICAgcGFkZGluZzogMjBweDtcbiAgICAgICAgbWFyZ2luLWJvdHRvbTogMjBweDtcbiAgICAgIH1cbiAgICAgIC5idG4ge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjYzIxODViO1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgICAgcGFkZGluZzogMTBweCAxNXB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICAgIH1cbiAgICAgIGlucHV0LCBzZWxlY3QsIHRleHRhcmVhIHtcbiAgICAgICAgd2lkdGg6IDEwMCU7XG4gICAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgICAgbWFyZ2luOiA4cHggMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgI2NjYztcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgfVxuICAgIDwvc3R5bGU+XG4gIDwvaGVhZD5cbiAgPGJvZHk+XG4gICAgPGhlYWRlcj5cbiAgICAgIDxoMT5TdGF5IFNhZmUgV29tZW4gU2VjdXJpdHkgQXBwbGljYXRpb248L2gxPlxuICAgIDwvaGVhZGVyPlxuICAgIDxuYXY+XG4gICAgICA8YSBocmVmPVwiI1wiPlNjcmVhbSBBbGFybTwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RmFrZSBDYWxsIFRpbWVyPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5XaGVyZSBBcmUgWW91PC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5UcmFjayBNZTwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RnJpZW5kcyBMaXN0PC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5TZXR0aW5nczwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RW1lcmdlbmN5IERpc3RyZXNzIFNpZ25hbCAoU09TKTwvYT5cbiAgICA8L25hdj5cbiAgICA8ZGl2IGNsYXNzPVwiY29udGVudFwiPlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgyPldlbGNvbWUgdG8gU3RheSBTYWZlPC9oMj5cbiAgICAgICAgPHA+VGhpcyBhcHBsaWNhdGlvbiBoZWxwcyBlbnN1cmUgd29tZW7igJlzIHNhZmV0eSB0aHJvdWdoIEdQUyB0cmFja2luZywgZW1lcmdlbmN5IGFsZXJ0cywgYW5kIHF1aWNrIHJlc3BvbnNlIGZlYXR1cmVzLjwvcD5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPlNjcmVhbSBBbGFybTwvaDM+XG4gICAgICAgIDxmb3JtPlxuICAgICAgICAgIDxsYWJlbD5TZWxlY3QgQWxhcm0gVHlwZTo8L2xhYmVsPlxuICAgICAgICAgIDxzZWxlY3Q+XG4gICAgICAgICAgICA8b3B0aW9uPkZlbWFsZSBTY3JlYW08L29wdGlvbj5cbiAgICAgICAgICAgIDxvcHRpb24+TWFsZSBWb2ljZSBTY3JlYW08L29wdGlvbj5cbiAgICAgICAgICAgIDxvcHRpb24+UG9saWNlIFNpcmVuPC9vcHRpb24+XG4gICAgICAgICAgPC9zZWxlY3Q+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPkFjdGl2YXRlIEFsYXJtPC9idXR0b24+XG4gICAgICAgIDwvZm9ybT5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPkZha2UgQ2FsbCBUaW1lcjwvaDM+XG4gICAgICAgIDxmb3JtPlxuICAgICAgICAgIDxsYWJlbD5DYWxsZXIgTmFtZTo8L2xhYmVsPlxuICAgICAgICAgIDxpbnB1dCB0eXBlPVwidGV4dFwiIHBsYWNlaG9sZGVyPVwiRW50ZXIgZmFrZSBjYWxsZXIgbmFtZVwiPlxuICAgICAgICAgIDxsYWJlbD5TZXQgVGltZXIgKHNlY29uZHMpOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJudW1iZXJcIiBwbGFjZWhvbGRlcj1cIkVudGVyIHRpbWVyIGR1cmF0aW9uXCI+XG4gICAgICAgICAgPGJ1dHRvbiBjbGFzcz1cImJ0blwiPlNjaGVkdWxlIEZha2UgQ2FsbDwvYnV0dG9uPlxuICAgICAgICA8L2Zvcm0+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxkaXYgY2xhc3M9XCJjYXJkXCI+XG4gICAgICAgIDxoMz5FbWVyZ2VuY3kgRGlzdHJlc3MgU2lnbmFsIChTT1MpPC9oMz5cbiAgICAgICAgPHA+U2hha2UgeW91ciBwaG9uZSB0byBzZW5kIGFuIGVtZXJnZW5jeSBhbGVydCB3aXRoIHlvdXIgbG9jYXRpb24gdG8geW91ciBjb250YWN0cy48L3A+XG4gICAgICAgIDxidXR0b24gY2xhc3M9XCJidG5cIj5TZW5kIFNPUyBTaWduYWw8L2J1dHRvbj5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICA8L2JvZHk+XG48L2h0bWw+In1dfSwgeyJ3ZWVrIjogNiwgInRpdGxlIjogIldlZWsgNiDigJQgQ29udHJvbGxpbmcgQW50aS1SYWdnaW5nIEFwcGxpY2F0aW9uIiwgInN1YnRpdGxlIjogIlN0dWRlbnQvQWRtaW4gbmF2aWdhdGlvbiBhbmQgcmFnZ2luZyBjb21wbGFpbnQgcmVnaXN0cmF0aW9uIGZvcm0iLCAicHJvZ3JhbXMiOiBbeyJpZCI6ICI2LjEiLCAidGl0bGUiOiAiQ29udHJvbGxpbmcgQW50aS1SYWdnaW5nIEFwcGxpY2F0aW9uIiwgInRhZyI6ICJIVE1MICYgQ1NTIiwgImxpbmVzIjogMTA1LCAiY29kZSI6ICI8IURPQ1RZUEUgaHRtbD5cbjxodG1sIGxhbmc9XCJlblwiPlxuICA8aGVhZD5cbiAgICA8bWV0YSBjaGFyc2V0PVwiVVRGLThcIj5cbiAgICA8dGl0bGU+Q29udHJvbGxpbmcgQW50aS1SYWdnaW5nIEFwcGxpY2F0aW9uPC90aXRsZT5cbiAgICA8c3R5bGU+XG4gICAgICBib2R5IHtcbiAgICAgICAgbWFyZ2luOiAwO1xuICAgICAgICBmb250LWZhbWlseTogQXJpYWwsIHNhbnMtc2VyaWY7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNmNGY2Zjg7XG4gICAgICAgIGNvbG9yOiAjMzMzO1xuICAgICAgfVxuICAgICAgaGVhZGVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2I3MWMxYztcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7XG4gICAgICAgIHBhZGRpbmc6IDE1cHg7XG4gICAgICB9XG4gICAgICBuYXYge1xuICAgICAgICB3aWR0aDogMjUwcHg7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNmMWYxZjE7XG4gICAgICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICAgICAgaGVpZ2h0OiAxMDAlO1xuICAgICAgICBwYWRkaW5nLXRvcDogMjBweDtcbiAgICAgICAgYm9yZGVyLXJpZ2h0OiAycHggc29saWQgI2NjYztcbiAgICAgIH1cbiAgICAgIG5hdiBhIHtcbiAgICAgICAgZGlzcGxheTogYmxvY2s7XG4gICAgICAgIGNvbG9yOiAjMzMzO1xuICAgICAgICB0ZXh0LWRlY29yYXRpb246IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMjBweDtcbiAgICAgICAgbWFyZ2luOiA1cHggMDtcbiAgICAgIH1cbiAgICAgIG5hdiBhOmhvdmVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2I3MWMxYztcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgfVxuICAgICAgLmNvbnRlbnQge1xuICAgICAgICBtYXJnaW4tbGVmdDogMjcwcHg7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICB9XG4gICAgICAuY2FyZCB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA4cHg7XG4gICAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDVweCByZ2JhKDAsMCwwLDAuMSk7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICAgIG1hcmdpbi1ib3R0b206IDIwcHg7XG4gICAgICB9XG4gICAgICAuYnRuIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2I3MWMxYztcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMTVweDtcbiAgICAgICAgY3Vyc29yOiBwb2ludGVyO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA1cHg7XG4gICAgICB9XG4gICAgICAuYnRuOmhvdmVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzdmMDAwMDtcbiAgICAgIH1cbiAgICAgIGlucHV0LCBzZWxlY3QsIHRleHRhcmVhIHtcbiAgICAgICAgd2lkdGg6IDEwMCU7XG4gICAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgICAgbWFyZ2luOiA4cHggMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgI2NjYztcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgfVxuICAgIDwvc3R5bGU+XG4gIDwvaGVhZD5cbiAgPGJvZHk+XG4gICAgPGhlYWRlcj5cbiAgICAgIDxoMT5Db250cm9sbGluZyBBbnRpLVJhZ2dpbmcgU3lzdGVtPC9oMT5cbiAgICA8L2hlYWRlcj5cbiAgICA8bmF2PlxuICAgICAgPGEgaHJlZj1cIiNcIj5Vc2VyIExvZ2luPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5SZWdpc3RlciBDb21wbGFpbnQ8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPkVtZXJnZW5jeSBDb250YWN0PC9hPlxuICAgICAgPGhyPlxuICAgICAgPGEgaHJlZj1cIiNcIj5BZG1pbiBMb2dpbjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+QWRkIENvbXBsYWludDwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+VmlldyBDb21wbGFpbnRzPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5UYWtlIEFjdGlvbjwvYT5cbiAgICA8L25hdj5cbiAgICA8ZGl2IGNsYXNzPVwiY29udGVudFwiPlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgyPldlbGNvbWUgdG8gQW50aS1SYWdnaW5nIFBvcnRhbDwvaDI+XG4gICAgICAgIDxwPlRoaXMgYXBwbGljYXRpb24gYWxsb3dzIHN0dWRlbnRzIHRvIHJlcG9ydCByYWdnaW5nIGluY2lkZW50cyBpbnN0YW50bHkgYW5kIGhlbHBzIGNvbGxlZ2UgYXV0aG9yaXRpZXMgdGFrZSB0aW1lbHkgYWN0aW9uLjwvcD5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPlJlZ2lzdGVyIENvbXBsYWludDwvaDM+XG4gICAgICAgIDxmb3JtPlxuICAgICAgICAgIDxsYWJlbD5BY2N1c2VkIE5hbWU6PC9sYWJlbD5cbiAgICAgICAgICA8aW5wdXQgdHlwZT1cInRleHRcIiBwbGFjZWhvbGRlcj1cIkVudGVyIGFjY3VzZWQgbmFtZVwiPlxuICAgICAgICAgIDxsYWJlbD5SYWdnaW5nIFR5cGU6PC9sYWJlbD5cbiAgICAgICAgICA8c2VsZWN0PlxuICAgICAgICAgICAgPG9wdGlvbj5WZXJiYWwgQWJ1c2U8L29wdGlvbj5cbiAgICAgICAgICAgIDxvcHRpb24+UGh5c2ljYWwgSGFyYXNzbWVudDwvb3B0aW9uPlxuICAgICAgICAgICAgPG9wdGlvbj5DeWJlciBCdWxseWluZzwvb3B0aW9uPlxuICAgICAgICAgICAgPG9wdGlvbj5PdGhlcjwvb3B0aW9uPlxuICAgICAgICAgIDwvc2VsZWN0PlxuICAgICAgICAgIDxidXR0b24gY2xhc3M9XCJidG5cIj5TdWJtaXQgQ29tcGxhaW50PC9idXR0b24+XG4gICAgICAgIDwvZm9ybT5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICA8L2JvZHk+XG48L2h0bWw+In1dfSwgeyJ3ZWVrIjogNywgInRpdGxlIjogIldlZWsgNyDigJQgRXh0cmFjdXJyaWN1bGFyIEV2ZW50IFRyYWNraW5nIEFwcGxpY2F0aW9uIiwgInN1YnRpdGxlIjogIkFkbWluL1N0dWRlbnQgcG9ydGFsIGxheW91dCB3aXRoIHN0eWxlZCB0YWJsZXMgYW5kIGV2ZW50IHRyYWNrZXIiLCAicHJvZ3JhbXMiOiBbeyJpZCI6ICI3LjEiLCAidGl0bGUiOiAiRXh0cmFjdXJyaWN1bGFyIEV2ZW50IFRyYWNraW5nIEFwcGxpY2F0aW9uIiwgInRhZyI6ICJIVE1MICYgQ1NTIiwgImxpbmVzIjogOTYsICJjb2RlIjogIjwhRE9DVFlQRSBodG1sPlxuPGh0bWwgbGFuZz1cImVuXCI+XG4gIDxoZWFkPlxuICAgIDxtZXRhIGNoYXJzZXQ9XCJVVEYtOFwiPlxuICAgIDx0aXRsZT5FeHRyYWN1cnJpY3VsYXIgRXZlbnQgVHJhY2tpbmcgQXBwbGljYXRpb248L3RpdGxlPlxuICAgIDxzdHlsZT5cbiAgICAgIGJvZHkge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2Y0ZjZmODtcbiAgICAgICAgY29sb3I6ICMzMzM7XG4gICAgICB9XG4gICAgICBoZWFkZXIge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA2OTVjO1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgICAgcGFkZGluZzogMTVweDtcbiAgICAgIH1cbiAgICAgIG5hdiB7XG4gICAgICAgIHdpZHRoOiAyNTBweDtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2UwZjJmMTtcbiAgICAgICAgcG9zaXRpb246IGZpeGVkO1xuICAgICAgICBoZWlnaHQ6IDEwMCU7XG4gICAgICAgIHBhZGRpbmctdG9wOiAyMHB4O1xuICAgICAgICBib3JkZXItcmlnaHQ6IDJweCBzb2xpZCAjY2NjO1xuICAgICAgfVxuICAgICAgLmNvbnRlbnQge1xuICAgICAgICBtYXJnaW4tbGVmdDogMjcwcHg7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICB9XG4gICAgICAuY2FyZCB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA4cHg7XG4gICAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDVweCByZ2JhKDAsMCwwLDAuMSk7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICAgIG1hcmdpbi1ib3R0b206IDIwcHg7XG4gICAgICB9XG4gICAgICAuYnRuIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNjk1YztcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMTVweDtcbiAgICAgICAgY3Vyc29yOiBwb2ludGVyO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA1cHg7XG4gICAgICB9XG4gICAgICAuYnRuOmhvdmVyIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNGQ0MDtcbiAgICAgIH1cbiAgICAgIGlucHV0LCBzZWxlY3QsIHRleHRhcmVhIHtcbiAgICAgICAgd2lkdGg6IDEwMCU7XG4gICAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgICAgbWFyZ2luOiA4cHggMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgI2NjYztcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgfVxuICAgICAgdGFibGUge1xuICAgICAgICB3aWR0aDogMTAwJTtcbiAgICAgICAgYm9yZGVyLWNvbGxhcHNlOiBjb2xsYXBzZTtcbiAgICAgICAgbWFyZ2luLXRvcDogMTBweDtcbiAgICAgIH1cbiAgICAgIHRoLCB0ZCB7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkICNjY2M7XG4gICAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgICAgdGV4dC1hbGlnbjogbGVmdDtcbiAgICAgIH1cbiAgICAgIHRoIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2UwZjJmMTtcbiAgICAgIH1cbiAgICA8L3N0eWxlPlxuICA8L2hlYWQ+XG4gIDxib2R5PlxuICAgIDxoZWFkZXI+XG4gICAgICA8aDE+RXh0cmFjdXJyaWN1bGFyIEV2ZW50IFRyYWNraW5nIFN5c3RlbTwvaDE+XG4gICAgPC9oZWFkZXI+XG4gICAgPG5hdj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+QWRtaW4gTG9naW48L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk1hbmFnZSBDb3Vyc2VzPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5NYW5hZ2UgU3R1ZGVudHM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk1hbmFnZSBFdmVudHM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPlZpZXcgUmVjb3JkczwvYT5cbiAgICAgIDxocj5cbiAgICAgIDxhIGhyZWY9XCIjXCI+U3R1ZGVudCBMb2dpbjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+RGFzaGJvYXJkPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5DYWxlbmRhcjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+UmVjb3JkczwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+UHJvZmlsZTwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+Tm90aWZpY2F0aW9uczwvYT5cbiAgICA8L25hdj5cbiAgICA8ZGl2IGNsYXNzPVwiY29udGVudFwiPlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgyPldlbGNvbWUgdG8gRXh0cmFjdXJyaWN1bGFyIEV2ZW50IFRyYWNrZXI8L2gyPlxuICAgICAgICA8cD5UaGlzIHN5c3RlbSBoZWxwcyB0cmFjayBzdHVkZW50IHBhcnRpY2lwYXRpb24gYW5kIGhvdXJzIHNwZW50IGluIGN1bHR1cmFsIGFuZCBhY2FkZW1pYyBldmVudHMuPC9wPlxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gIDwvYm9keT5cbjwvaHRtbD4ifV19LCB7IndlZWsiOiA4LCAidGl0bGUiOiAiV2VlayA4IOKAlCBTdHVkZW50IE1hbmFnZW1lbnQgU3lzdGVtIiwgInN1YnRpdGxlIjogIkFkbWluIGRhc2hib2FyZCBzaWRlYmFyIGFuZCBzdHVkZW50IHJlZ2lzdHJhdGlvbiB3aXRoIGZpbmdlcnByaW50IElEIiwgInByb2dyYW1zIjogW3siaWQiOiAiOC4xIiwgInRpdGxlIjogIlN0dWRlbnQgTWFuYWdlbWVudCBTeXN0ZW0iLCAidGFnIjogIkhUTUwgJiBDU1MiLCAibGluZXMiOiA5NywgImNvZGUiOiAiPCFET0NUWVBFIGh0bWw+XG48aHRtbCBsYW5nPVwiZW5cIj5cbiAgPGhlYWQ+XG4gICAgPHRpdGxlPlN0dWRlbnQgTWFuYWdlbWVudCBTeXN0ZW08L3RpdGxlPlxuICAgIDxzdHlsZT5cbiAgICAgIGJvZHkge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2Y0ZjZmODtcbiAgICAgICAgY29sb3I6ICMzMzM7XG4gICAgICB9XG4gICAgICBoZWFkZXIge1xuICAgICAgICBiYWNrZ3JvdW5kLWNvbG9yOiAjMDA0MDgwO1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgICAgcGFkZGluZzogMTVweDtcbiAgICAgIH1cbiAgICAgIG5hdiB7XG4gICAgICAgIHdpZHRoOiAyNTBweDtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogI2U2ZTZlNjtcbiAgICAgICAgcG9zaXRpb246IGZpeGVkO1xuICAgICAgICBoZWlnaHQ6IDEwMCU7XG4gICAgICAgIHBhZGRpbmctdG9wOiAyMHB4O1xuICAgICAgICBib3JkZXItcmlnaHQ6IDJweCBzb2xpZCAjY2NjO1xuICAgICAgfVxuICAgICAgLmNvbnRlbnQge1xuICAgICAgICBtYXJnaW4tbGVmdDogMjcwcHg7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICB9XG4gICAgICAuY2FyZCB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA4cHg7XG4gICAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDVweCByZ2JhKDAsMCwwLDAuMSk7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICAgIG1hcmdpbi1ib3R0b206IDIwcHg7XG4gICAgICB9XG4gICAgICAuYnRuIHtcbiAgICAgICAgYmFja2dyb3VuZC1jb2xvcjogIzAwNDA4MDtcbiAgICAgICAgY29sb3I6IHdoaXRlO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDEwcHggMTVweDtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgICAgfVxuICAgICAgLmJ0bjpob3ZlciB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICMwMDI2NGQ7XG4gICAgICB9XG4gICAgICBpbnB1dCwgc2VsZWN0LCB0ZXh0YXJlYSB7XG4gICAgICAgIHdpZHRoOiAxMDAlO1xuICAgICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICAgIG1hcmdpbjogOHB4IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkICNjY2M7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDRweDtcbiAgICAgIH1cbiAgICAgIHRhYmxlIHtcbiAgICAgICAgd2lkdGg6IDEwMCU7XG4gICAgICAgIGJvcmRlci1jb2xsYXBzZTogY29sbGFwc2U7XG4gICAgICAgIG1hcmdpbi10b3A6IDEwcHg7XG4gICAgICB9XG4gICAgICB0aCwgdGQge1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCAjY2NjO1xuICAgICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICAgIHRleHQtYWxpZ246IGxlZnQ7XG4gICAgICB9XG4gICAgICB0aCB7XG4gICAgICAgIGJhY2tncm91bmQtY29sb3I6ICNlNmU2ZTY7XG4gICAgICB9XG4gICAgPC9zdHlsZT5cbiAgPC9oZWFkPlxuICA8Ym9keT5cbiAgICA8aGVhZGVyPlxuICAgICAgPGgxPlN0dWRlbnQgTWFuYWdlbWVudCBTeXN0ZW08L2gxPlxuICAgIDwvaGVhZGVyPlxuICAgIDxuYXY+XG4gICAgICA8aDM+QWRtaW48L2gzPlxuICAgICAgPGEgaHJlZj1cIiNcIj5Mb2dpbjwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+TWFuYWdlIFN0dWRlbnRzPC9hPlxuICAgICAgPGEgaHJlZj1cIiNcIj5NYW5hZ2UgVGVhY2hlcnM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk1hbmFnZSBHcmFkZXM8L2E+XG4gICAgICA8YSBocmVmPVwiI1wiPk1hbmFnZSBTdWJqZWN0czwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+TWFuYWdlIExlYXZlczwvYT5cbiAgICAgIDxhIGhyZWY9XCIjXCI+QXR0ZW5kYW5jZTwvYT5cbiAgICAgIDxocj5cbiAgICA8L25hdj5cbiAgICA8ZGl2IGNsYXNzPVwiY29udGVudFwiPlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGgzPk1hbmFnZSBTdHVkZW50cyAoQWRtaW4pPC9oMz5cbiAgICAgICAgPGZvcm0+XG4gICAgICAgICAgPGxhYmVsPlN0dWRlbnQgTmFtZTo8L2xhYmVsPlxuICAgICAgICAgIDxpbnB1dCB0eXBlPVwidGV4dFwiIHBsYWNlaG9sZGVyPVwiRW50ZXIgc3R1ZGVudCBuYW1lXCI+XG4gICAgICAgICAgPGxhYmVsPkZpbmdlcnByaW50IElEOjwvbGFiZWw+XG4gICAgICAgICAgPGlucHV0IHR5cGU9XCJ0ZXh0XCIgcGxhY2Vob2xkZXI9XCJFbnRlciBmaW5nZXJwcmludCBJRFwiPlxuICAgICAgICAgIDxidXR0b24gY2xhc3M9XCJidG5cIj5BZGQgU3R1ZGVudDwvYnV0dG9uPlxuICAgICAgICA8L2Zvcm0+XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgPC9ib2R5PlxuPC9odG1sPiJ9XX0sIHsid2VlayI6IDksICJ0aXRsZSI6ICJXZWVrIDkg4oCUIFBoYXJtRWFzeSBBcHBsaWNhdGlvbiIsICJzdWJ0aXRsZSI6ICJNZWRpY2luZXMsIG1lZGljYWwgdGVzdHMgJiBjYXJ0IHRhYnMgd2l0aCBkeW5hbWljIEpTIHJlbmRlcmluZyIsICJwcm9ncmFtcyI6IFt7ImlkIjogIjkuMSIsICJ0aXRsZSI6ICJQaGFybUVhc3kgQXBwbGljYXRpb24iLCAidGFnIjogIkhUTUwsIENTUyAmIEpTIiwgImxpbmVzIjogOTYsICJjb2RlIjogIjwhRE9DVFlQRSBodG1sPlxuPGh0bWw+XG4gIDxoZWFkPlxuICAgIDx0aXRsZT5QaGFybUVhc3k8L3RpdGxlPlxuICAgIDxzdHlsZT5cbiAgICAgIGJvZHkge1xuICAgICAgICBmb250LWZhbWlseTogQXJpYWw7XG4gICAgICAgIGJhY2tncm91bmQ6ICNmNWY1ZjU7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgIH1cbiAgICAgIGhlYWRlciB7XG4gICAgICAgIGJhY2tncm91bmQ6ICMxMDg0OGU7XG4gICAgICAgIGNvbG9yOiB3aGl0ZTtcbiAgICAgICAgcGFkZGluZzogMTVweDtcbiAgICAgICAgdGV4dC1hbGlnbjogY2VudGVyO1xuICAgICAgfVxuICAgICAgLnBhZ2Uge1xuICAgICAgICBkaXNwbGF5OiBub25lO1xuICAgICAgICBwYWRkaW5nOiAyMHB4O1xuICAgICAgfVxuICAgICAgLmFjdGl2ZSB7XG4gICAgICAgIGRpc3BsYXk6IGJsb2NrO1xuICAgICAgfVxuICAgICAgLmNhcmQge1xuICAgICAgICBiYWNrZ3JvdW5kOiB3aGl0ZTtcbiAgICAgICAgcGFkZGluZzogMTVweDtcbiAgICAgICAgbWFyZ2luOiAxMHB4O1xuICAgICAgICBib3JkZXItcmFkaXVzOiA4cHg7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgIH1cbiAgICAgIGJ1dHRvbiB7XG4gICAgICAgIGJhY2tncm91bmQ6ICMxMDg0OGU7XG4gICAgICAgIGNvbG9yOiB3aGl0ZTtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICAgIG1hcmdpbjogNXB4O1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICB9XG4gICAgICBuYXYge1xuICAgICAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgICAgIGJvdHRvbTogMDtcbiAgICAgICAgYmFja2dyb3VuZDogd2hpdGU7XG4gICAgICAgIHdpZHRoOiAxMDAlO1xuICAgICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWFyb3VuZDtcbiAgICAgIH1cbiAgICA8L3N0eWxlPlxuICA8L2hlYWQ+XG4gIDxib2R5PlxuICAgIDxoZWFkZXI+UGhhcm1FYXN5PC9oZWFkZXI+XG4gICAgPGRpdiBpZD1cImhvbWVcIiBjbGFzcz1cInBhZ2UgYWN0aXZlXCI+XG4gICAgICA8aDM+TWVkaWNpbmVzPC9oMz5cbiAgICAgIDxkaXYgaWQ9XCJwcm9kdWN0c1wiPjwvZGl2PlxuICAgIDwvZGl2PlxuICAgIDxkaXYgaWQ9XCJ0ZXN0c1wiIGNsYXNzPVwicGFnZVwiPlxuICAgICAgPGgzPk1lZGljYWwgVGVzdHM8L2gzPlxuICAgICAgPGRpdiBpZD1cInRlc3RzTGlzdFwiPjwvZGl2PlxuICAgIDwvZGl2PlxuICAgIDxkaXYgaWQ9XCJjYXJ0XCIgY2xhc3M9XCJwYWdlXCI+XG4gICAgICA8aDM+Q2FydDwvaDM+XG4gICAgICA8ZGl2IGlkPVwiY2FydExpc3RcIj48L2Rpdj5cbiAgICA8L2Rpdj5cbiAgICA8bmF2PlxuICAgICAgPGJ1dHRvbiBvbmNsaWNrPVwic2hvdygnaG9tZScpXCI+SG9tZTwvYnV0dG9uPlxuICAgICAgPGJ1dHRvbiBvbmNsaWNrPVwic2hvdygndGVzdHMnKVwiPlRlc3RzPC9idXR0b24+XG4gICAgICA8YnV0dG9uIG9uY2xpY2s9XCJzaG93KCdjYXJ0Jyk7IGNhcnRWaWV3KClcIj5DYXJ0PC9idXR0b24+XG4gICAgPC9uYXY+XG4gICAgPHNjcmlwdD5cbiAgICAgIGxldCBpdGVtcyA9IFtcbiAgICAgICAgW1wiUGFyYWNldGFtb2wgNjUwbWdcIiwgMzAsIFwiTWVkaWNpbmVcIl0sXG4gICAgICAgIFtcIkFtb3hpY2lsbGluXCIsIDEyMCwgXCJNZWRpY2luZVwiXSxcbiAgICAgICAgW1wiQ0JDIFRlc3RcIiwgMjk5LCBcIlRlc3RcIl0sXG4gICAgICAgIFtcIkhiQTFjIFRlc3RcIiwgMzk5LCBcIlRlc3RcIl1cbiAgICAgIF07XG4gICAgICBsZXQgY2FydCA9IFtdO1xuICAgICAgZnVuY3Rpb24gc2hvdyhpZCkge1xuICAgICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnBhZ2VcIilcbiAgICAgICAgLmZvckVhY2goeCA9PiB4LmNsYXNzTGlzdC5yZW1vdmUoXCJhY3RpdmVcIikpO1xuICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZClcbiAgICAgICAgLmNsYXNzTGlzdC5hZGQoXCJhY3RpdmVcIik7XG4gICAgICB9XG4gICAgICBmdW5jdGlvbiBkaXNwbGF5KCkge1xuICAgICAgICBwcm9kdWN0cy5pbm5lckhUTUwgPSBpdGVtcy5maWx0ZXIoeCA9PiB4WzJdID09IFwiTWVkaWNpbmVcIilcbiAgICAgICAgLm1hcCgoeCwgaSkgPT5gPGRpdiBjbGFzcz1cImNhcmRcIj4gPGI+JHsgeFswXSB9PC9iPiA8cD4g4oK5JHsgeFsxXSB9PC9wPlxuICAgICAgICA8YnV0dG9uIG9uY2xpY2s9XCJhZGQoJHtpfSlcIj4gQWRkIHRvIENhcnQgPC9idXR0b24+IDwvZGl2PmApLmpvaW4oXCJcIik7XG4gICAgICAgIHRlc3RzTGlzdC5pbm5lckhUTUwgPSBpdGVtcy5maWx0ZXIoeCA9PiB4WzJdID09IFwiVGVzdFwiKVxuICAgICAgICAubWFwKHggPT5gPGRpdiBjbGFzcz1cImNhcmRcIj4gPGI+JHsgeFswXSB9PC9iPiA8cD7igrkkeyB4WzFdIH08L3A+IDwvZGl2PmApLmpvaW4oXCJcIik7XG4gICAgICB9XG4gICAgICBmdW5jdGlvbiBhZGQoaSkge1xuICAgICAgICBjYXJ0LnB1c2goaXRlbXNbaV0pO1xuICAgICAgICBhbGVydChcIkFkZGVkIHRvIGNhcnRcIik7XG4gICAgICB9XG4gICAgICBkaXNwbGF5KCk7XG4gICAgPC9zY3JpcHQ+XG4gIDwvYm9keT5cbjwvaHRtbD4ifV19LCB7IndlZWsiOiAxMCwgInRpdGxlIjogIldlZWsgMTAg4oCUIE5ld3MgQXBwbGljYXRpb24gKEdsb2JhbCBQdWxzZSBOZXdzKSIsICJzdWJ0aXRsZSI6ICJOZXdzIGZlZWQsIGdsb2JhbCBlZGl0aW9ucywgc2F2ZWQgYXJ0aWNsZXMgJiB3cml0ZXIvZWRpdG9yIHB1Ymxpc2hlciIsICJwcm9ncmFtcyI6IFt7ImlkIjogIjEwLjEiLCAidGl0bGUiOiAiTmV3cyBBcHBsaWNhdGlvbiAoR2xvYmFsIFB1bHNlIE5ld3MpIiwgInRhZyI6ICJIVE1MLCBDU1MgJiBKUyIsICJsaW5lcyI6IDEyNiwgImNvZGUiOiAiPCFET0NUWVBFIGh0bWw+XG48aHRtbD5cbiAgPGhlYWQ+XG4gICAgPHRpdGxlPkdsb2JhbCBQdWxzZSBOZXdzPC90aXRsZT5cbiAgICA8c3R5bGU+XG4gICAgICBib2R5IHtcbiAgICAgICAgZm9udC1mYW1pbHk6IEFyaWFsO1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJhY2tncm91bmQ6ICNmNGY2Zjg7XG4gICAgICB9XG4gICAgICBoZWFkZXIge1xuICAgICAgICBiYWNrZ3JvdW5kOiAjMTcyYjRkO1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICAgIHBhZGRpbmc6IDE1cHg7XG4gICAgICAgIHRleHQtYWxpZ246IGNlbnRlcjtcbiAgICAgIH1cbiAgICAgIG5hdiB7XG4gICAgICAgIGJhY2tncm91bmQ6IHdoaXRlO1xuICAgICAgICBwYWRkaW5nOiAxMnB4O1xuICAgICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7XG4gICAgICB9XG4gICAgICBidXR0b24ge1xuICAgICAgICBwYWRkaW5nOiA4cHggMTJweDtcbiAgICAgICAgbWFyZ2luOiA0cHg7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBiYWNrZ3JvdW5kOiAjMTk3NmQyO1xuICAgICAgICBjb2xvcjogd2hpdGU7XG4gICAgICB9XG4gICAgICAucGFnZSB7XG4gICAgICAgIGRpc3BsYXk6IG5vbmU7XG4gICAgICAgIHBhZGRpbmc6IDIwcHg7XG4gICAgICB9XG4gICAgICAuYWN0aXZlIHtcbiAgICAgICAgZGlzcGxheTogYmxvY2s7XG4gICAgICB9XG4gICAgICAuY2FyZCB7XG4gICAgICAgIGJhY2tncm91bmQ6IHdoaXRlO1xuICAgICAgICBwYWRkaW5nOiAxNXB4O1xuICAgICAgICBtYXJnaW46IDEwcHggMDtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogOHB4O1xuICAgICAgfVxuICAgICAgaW5wdXQsIHNlbGVjdCwgdGV4dGFyZWEge1xuICAgICAgICB3aWR0aDogMTAwJTtcbiAgICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgICBtYXJnaW46IDZweCAwIDEycHg7XG4gICAgICB9XG4gICAgPC9zdHlsZT5cbiAgPC9oZWFkPlxuICA8Ym9keT5cbiAgICA8aGVhZGVyPlxuICAgICAgPGgyPkdsb2JhbCBQdWxzZSBOZXdzPC9oMj5cbiAgICAgIDxwPlJvbGU6IEd1ZXN0PC9wPlxuICAgIDwvaGVhZGVyPlxuICAgIDxuYXY+XG4gICAgICA8YnV0dG9uIG9uY2xpY2s9XCJzaG93KCduZXdzJylcIj5OZXdzPC9idXR0b24+XG4gICAgICA8YnV0dG9uIG9uY2xpY2s9XCJzaG93KCdnbG9iYWwnKVwiPkdsb2JhbDwvYnV0dG9uPlxuICAgICAgPGJ1dHRvbiBvbmNsaWNrPVwic2hvdygnc2F2ZWQnKVwiPlNhdmVkPC9idXR0b24+XG4gICAgICA8YnV0dG9uIG9uY2xpY2s9XCJzaG93KCdhZG1pbicpXCI+QWRtaW48L2J1dHRvbj5cbiAgICA8L25hdj5cbiAgICA8ZGl2IGlkPVwibmV3c1wiIGNsYXNzPVwicGFnZSBhY3RpdmVcIj5cbiAgICAgIDxoMz5MYXRlc3QgTmV3czwvaDM+XG4gICAgICA8ZGl2IGNsYXNzPVwiY2FyZFwiPlxuICAgICAgICA8aDM+VGVjaG5vbG9neSBOZXdzPC9oMz5cbiAgICAgICAgPHA+TGF0ZXN0IHRlY2hub2xvZ3kgYW5kIGJ1c2luZXNzIHVwZGF0ZXMuPC9wPlxuICAgICAgICA8YnV0dG9uIG9uY2xpY2s9XCJzYXZlTmV3cygpXCI+U2F2ZSBBcnRpY2xlPC9idXR0b24+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxkaXYgY2xhc3M9XCJjYXJkXCI+XG4gICAgICAgIDxoMz5Mb2NhbCBOZXdzPC9oMz5cbiAgICAgICAgPHA+SW1wb3J0YW50IGxvY2FsIGFuZCBuYXRpb25hbCB1cGRhdGVzLjwvcD5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICAgIDxkaXYgaWQ9XCJnbG9iYWxcIiBjbGFzcz1cInBhZ2VcIj5cbiAgICAgIDxoMz5HbG9iYWwgRWRpdGlvbnM8L2gzPlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGI+8J+HrPCfh6cgQkJDIE5ld3M8L2I+XG4gICAgICAgIDxwPkludGVybmF0aW9uYWwgbmV3cyBhbmQgdXBkYXRlcy48L3A+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxkaXYgY2xhc3M9XCJjYXJkXCI+XG4gICAgICAgIDxiPvCfh67wn4ezIEluZGlhbiBFeHByZXNzPC9iPlxuICAgICAgICA8cD5OYXRpb25hbCBhbmQgcmVnaW9uYWwgcmVwb3J0aW5nLjwvcD5cbiAgICAgIDwvZGl2PlxuICAgICAgPGRpdiBjbGFzcz1cImNhcmRcIj5cbiAgICAgICAgPGI+TkRUVjwvYj5cbiAgICAgICAgPHA+QnJlYWtpbmcgbmV3cyBhbmQgbGl2ZSB1cGRhdGVzLjwvcD5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICAgIDxkaXYgaWQ9XCJzYXZlZFwiIGNsYXNzPVwicGFnZVwiPlxuICAgICAgPGgzPlNhdmVkIEFydGljbGVzPC9oMz5cbiAgICAgIDxwIGlkPVwic2F2ZWROZXdzXCI+Tm8gc2F2ZWQgYXJ0aWNsZXMuPC9wPlxuICAgIDwvZGl2PlxuICAgIDxkaXYgaWQ9XCJhZG1pblwiIGNsYXNzPVwicGFnZVwiPlxuICAgICAgPGgzPldyaXRlciAvIEVkaXRvcjwvaDM+XG4gICAgICA8aW5wdXQgaWQ9XCJ0aXRsZVwiIHBsYWNlaG9sZGVyPVwiQXJ0aWNsZSBUaXRsZVwiPlxuICAgICAgPHNlbGVjdD5cbiAgICAgICAgPG9wdGlvbj5Qb2xpdGljczwvb3B0aW9uPlxuICAgICAgICA8b3B0aW9uPlRlY2hub2xvZ3k8L29wdGlvbj5cbiAgICAgICAgPG9wdGlvbj5CdXNpbmVzczwvb3B0aW9uPlxuICAgICAgICA8b3B0aW9uPkxvY2FsIE5ld3M8L29wdGlvbj5cbiAgICAgIDwvc2VsZWN0PlxuICAgICAgPGlucHV0IHBsYWNlaG9sZGVyPVwiTG9jYXRpb24gQ2l0eVwiPlxuICAgICAgPHRleHRhcmVhIHBsYWNlaG9sZGVyPVwiU2hvcnQgQ29udGVudFwiPjwvdGV4dGFyZWE+XG4gICAgICA8YnV0dG9uIG9uY2xpY2s9XCJwdWJsaXNoKClcIj5QdWJsaXNoIE5ld3M8L2J1dHRvbj5cbiAgICA8L2Rpdj5cbiAgICA8c2NyaXB0PlxuICAgICAgZnVuY3Rpb24gc2hvdyhpZCkge1xuICAgICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnBhZ2VcIilcbiAgICAgICAgLmZvckVhY2gocCA9PiBwLmNsYXNzTGlzdC5yZW1vdmUoXCJhY3RpdmVcIikpO1xuICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZClcbiAgICAgICAgLmNsYXNzTGlzdC5hZGQoXCJhY3RpdmVcIik7XG4gICAgICB9XG4gICAgICBmdW5jdGlvbiBzYXZlTmV3cygpIHtcbiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJzYXZlZE5ld3NcIikuaW5uZXJUZXh0ID1cbiAgICAgICAgXCJUZWNobm9sb2d5IE5ld3MgYXJ0aWNsZSBzYXZlZC5cIjtcbiAgICAgICAgYWxlcnQoXCJBcnRpY2xlIHNhdmVkIVwiKTtcbiAgICAgIH1cbiAgICAgIGZ1bmN0aW9uIHB1Ymxpc2goKSB7XG4gICAgICAgIGxldCB0aXRsZSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwidGl0bGVcIikudmFsdWU7XG4gICAgICAgIGlmICh0aXRsZSlcbiAgICAgICAgYWxlcnQoXCJOZXdzIHB1Ymxpc2hlZCBzdWNjZXNzZnVsbHkhXCIpO1xuICAgICAgICBlbHNlXG4gICAgICAgIGFsZXJ0KFwiRW50ZXIgYW4gYXJ0aWNsZSB0aXRsZS5cIik7XG4gICAgICB9XG4gICAgPC9zY3JpcHQ+XG4gIDwvYm9keT5cbjwvaHRtbD4ifV19XQ=="), c => c.charCodeAt(0))));
+
+    const state = {
+      selectedWeek: 1,
+      query: "",
+      collapsed: {},
+      fontSize: 13.5,
+      showLineNums: true
+    };
+
+    const JS_KEYWORDS = new Set([
+      "function", "let", "const", "var", "if", "else", "return", "for", "while", "document"
+    ]);
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightCodeLine(line) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("<")) {
+        return escapeHtml(line).replace(
+          /(&lt;\/?[a-zA-Z0-9!-]+)([\s\S]*?)(&gt;)/g,
+          function(_, open, attrs, close) {
+            const styledAttrs = attrs.replace(
+              /([a-zA-Z-]+)(=)(&quot;[^&]*&quot;)/g,
+              '<span class="tok-attr">$1</span>$2<span class="tok-str">$3</span>'
+            );
+            return '<span class="tok-tag">' + open + '</span>' + styledAttrs + '<span class="tok-tag">' + close + '</span>';
+          }
+        );
+      }
+      if (/^[a-zA-Z-]+\s*:/.test(trimmed) && trimmed.endsWith(";")) {
+        const idx = line.indexOf(":");
+        const prop = line.slice(0, idx);
+        const val = line.slice(idx + 1);
+        return '<span class="tok-attr">' + escapeHtml(prop) + '</span>:' +
+          escapeHtml(val).replace(/(#[0-9a-fA-F]{3,6}|\b\d+(?:px|vh|em|%|deg)?\b)/g, '<span class="tok-num">$1</span>');
+      }
+      const tokenRegex = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+      let result = "";
+      let lastIndex = 0;
+      let match;
+      while ((match = tokenRegex.exec(line)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(line.slice(lastIndex, match.index));
+        }
+        const tok = match[0];
+        if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+          result += '<span class="tok-str">' + escapeHtml(tok) + '</span>';
+        } else if (/^\d/.test(tok)) {
+          result += '<span class="tok-num">' + escapeHtml(tok) + '</span>';
+        } else if (JS_KEYWORDS.has(tok)) {
+          result += '<span class="tok-kw">' + escapeHtml(tok) + '</span>';
+        } else {
+          result += escapeHtml(tok);
+        }
+        lastIndex = tokenRegex.lastIndex;
+      }
+      if (lastIndex < line.length) {
+        result += escapeHtml(line.slice(lastIndex));
+      }
+      return result;
+    }
+
+    function renderCodeHtml(code) {
+      const lines = code.split("\n");
+      return lines.map((line, idx) => {
+        return '<span class="code-line"><span class="line-num">' + (idx + 1) + '</span>' + highlightCodeLine(line) + '</span>';
+      }).join("");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function copyText(text, btnEl, successLabel) {
+      const finish = () => {
+        showToast(successLabel || "Copied to clipboard");
+        if (btnEl) {
+          const orig = btnEl.dataset.origText || btnEl.textContent;
+          btnEl.dataset.origText = orig;
+          btnEl.textContent = "Copied!";
+          btnEl.classList.add("btn-success");
+          setTimeout(() => {
+            btnEl.textContent = orig;
+            btnEl.classList.remove("btn-success");
+          }, 1600);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+      } else {
+        fallbackCopy(text, finish);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function renderNav() {
+      const totalPrograms = WEEKS_DATA.reduce((sum, w) => sum + w.programs.length, 0);
+      const weekNav = document.getElementById("weekNav");
+      const mobileWeeks = document.getElementById("mobileWeeks");
+
+      let sideHtml = '<button class="week-btn ' + (state.selectedWeek === "all" ? "active" : "") + '" data-week="all" type="button"><span>All Weeks</span><span class="week-count">' + totalPrograms + '</span></button>';
+      let mobHtml = '<button class="mobile-pill ' + (state.selectedWeek === "all" ? "active" : "") + '" data-week="all" type="button">All (' + totalPrograms + ')</button>';
+
+      for (const w of WEEKS_DATA) {
+        const isActive = state.selectedWeek === w.week;
+        sideHtml += '<button class="week-btn ' + (isActive ? "active" : "") + '" data-week="' + w.week + '" type="button"><span>Week ' + w.week + '</span><span class="week-count">' + w.programs.length + '</span></button>';
+        mobHtml += '<button class="mobile-pill ' + (isActive ? "active" : "") + '" data-week="' + w.week + '" type="button">Week ' + w.week + '</button>';
+      }
+
+      weekNav.innerHTML = sideHtml;
+      mobileWeeks.innerHTML = mobHtml;
+
+      document.querySelectorAll("[data-week]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-week");
+          state.selectedWeek = val === "all" ? "all" : Number(val);
+          try {
+            window.location.hash = val === "all" ? "#all" : "#week-" + val;
+          } catch (e) {}
+          renderNav();
+          renderMain();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.query.trim().toLowerCase();
+      const targetWeeks = state.selectedWeek === "all" || q
+        ? WEEKS_DATA
+        : WEEKS_DATA.filter(w => w.week === state.selectedWeek);
+
+      const items = [];
+      for (const w of targetWeeks) {
+        for (const p of w.programs) {
+          if (!q) {
+            items.push({ week: w.week, weekTitle: w.title, prog: p });
+          } else {
+            const hay = (w.title + " " + p.id + " " + p.title + " " + p.tag + " " + p.code).toLowerCase();
+            if (hay.includes(q)) {
+              items.push({ week: w.week, weekTitle: w.title, prog: p });
+            }
+          }
+        }
+      }
+      return items;
+    }
+
+    function renderMain() {
+      const headerEl = document.getElementById("weekHeader");
+      const container = document.getElementById("cardsContainer");
+      const q = state.query.trim();
+      const items = getFilteredItems();
+
+      if (q) {
+        headerEl.innerHTML =
+          '<div>' +
+            '<h2 class="week-title">Search Results</h2>' +
+            '<p class="week-subtitle">Showing ' + items.length + ' matching app' + (items.length === 1 ? '' : 's') + ' for "' + escapeHtml(q) + '"</p>' +
+          '</div>';
+      } else if (state.selectedWeek === "all") {
+        headerEl.innerHTML =
+          '<div>' +
+            '<h2 class="week-title">All Weeks (Week 1 – Week 10)</h2>' +
+            '<p class="week-subtitle">' + items.length + ' ready-to-run HTML/CSS/JS programs with zero comments for direct copy &amp; paste</p>' +
+          '</div>' +
+          '<div class="week-actions">' +
+            '<button id="toggleAllBtn" class="btn" type="button">Collapse All</button>' +
+          '</div>';
+      } else {
+        const w = WEEKS_DATA.find(x => x.week === state.selectedWeek);
+        headerEl.innerHTML =
+          '<div>' +
+            '<h2 class="week-title">' + escapeHtml(w.title) + '</h2>' +
+            '<p class="week-subtitle">' + escapeHtml(w.subtitle) + '</p>' +
+          '</div>' +
+          '<div class="week-actions">' +
+            '<button id="copyWeekBtn" class="btn btn-primary" type="button">Copy Week ' + w.week + ' Code</button>' +
+          '</div>';
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="empty-state">No apps matched your search. Try searching for "Food", "Music", "Health", "Hostel", "Safety", "PharmEasy", or "News".</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(({ week, prog }) => {
+        const isCollapsed = !!state.collapsed[prog.id];
+        return (
+          '<article class="card" id="prog-' + prog.id.replace(".", "-") + '">' +
+            '<div class="card-header">' +
+              '<div class="card-meta">' +
+                '<span class="exp-badge">Week ' + week + '</span>' +
+                '<h3 class="card-title">' + escapeHtml(prog.title) + '</h3>' +
+                '<span class="tag-pill">' + escapeHtml(prog.tag) + ' • ' + prog.lines + ' lines</span>' +
+              '</div>' +
+              '<div class="card-actions">' +
+                '<button class="btn btn-primary copy-code-btn" data-id="' + prog.id + '" type="button">Copy Code</button>' +
+                '<button class="btn dl-html-btn" data-id="' + prog.id + '" type="button">.html</button>' +
+                '<button class="btn toggle-card-btn" data-id="' + prog.id + '" type="button">' + (isCollapsed ? "Expand" : "Hide") + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="code-container ' + (isCollapsed ? "collapsed" : "") + '">' +
+              '<pre><code>' + renderCodeHtml(prog.code) + '</code></pre>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+
+      const progMap = {};
+      for (const item of items) progMap[item.prog.id] = item;
+
+      container.querySelectorAll(".copy-code-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = progMap[btn.getAttribute("data-id")];
+          if (item) copyText(item.prog.code, btn, "Copied Week " + item.week + " — " + item.prog.title);
+        });
+      });
+
+      container.querySelectorAll(".dl-html-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = progMap[btn.getAttribute("data-id")];
+          if (item) {
+            const slug = item.prog.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+            downloadFile("week" + item.week + "_" + slug + ".html", item.prog.code + "\n", "text/html;charset=utf-8");
+            showToast("Downloaded Week " + item.week + " (.html)");
+          }
+        });
+      });
+
+      container.querySelectorAll(".toggle-card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          state.collapsed[id] = !state.collapsed[id];
+          renderMain();
+        });
+      });
+
+      const copyWeekBtn = document.getElementById("copyWeekBtn");
+      if (copyWeekBtn) {
+        copyWeekBtn.addEventListener("click", () => {
+          const combined = items.map(x => x.prog.code).join("\n\n\n");
+          copyText(combined, copyWeekBtn, "Copied Week " + state.selectedWeek + " code");
+        });
+      }
+
+      const toggleAllBtn = document.getElementById("toggleAllBtn");
+      if (toggleAllBtn) {
+        const allCollapsed = items.every(x => state.collapsed[x.prog.id]);
+        toggleAllBtn.textContent = allCollapsed ? "Expand All" : "Collapse All";
+        toggleAllBtn.addEventListener("click", () => {
+          const nextVal = !allCollapsed;
+          for (const x of items) state.collapsed[x.prog.id] = nextVal;
+          renderMain();
+        });
+      }
+    }
+
+    function init() {
+      try {
+        const savedTheme = localStorage.getItem("madl_manual_theme");
+        if (savedTheme === "light") {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("light");
+          document.getElementById("themeBtn").textContent = "Dark";
+        }
+      } catch (e) {}
+
+      const hash = window.location.hash;
+      if (hash === "#all") {
+        state.selectedWeek = "all";
+      } else if (/^#week-(\d+)$/.test(hash)) {
+        const n = Number(hash.replace("#week-", ""));
+        if (WEEKS_DATA.some(w => w.week === n)) state.selectedWeek = n;
+      }
+
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", () => {
+        state.query = searchInput.value;
+        clearSearchBtn.classList.toggle("visible", state.query.length > 0);
+        renderMain();
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.query = "";
+        clearSearchBtn.classList.remove("visible");
+        renderMain();
+        searchInput.focus();
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const root = document.documentElement;
+        const isLight = root.classList.toggle("light");
+        root.classList.toggle("dark", !isLight);
+        document.getElementById("themeBtn").textContent = isLight ? "Dark" : "Light";
+        try { localStorage.setItem("madl_manual_theme", isLight ? "light" : "dark"); } catch (e) {}
+      });
+
+      document.getElementById("lineNumBtn").addEventListener("click", () => {
+        state.showLineNums = !state.showLineNums;
+        document.body.classList.toggle("hide-line-nums", !state.showLineNums);
+        showToast(state.showLineNums ? "Line numbers shown" : "Line numbers hidden");
+      });
+
+      document.getElementById("fontUpBtn").addEventListener("click", () => {
+        state.fontSize = Math.min(18, state.fontSize + 1);
+        document.documentElement.style.setProperty("--code-size", state.fontSize + "px");
+      });
+
+      document.getElementById("fontDownBtn").addEventListener("click", () => {
+        state.fontSize = Math.max(11, state.fontSize - 1);
+        document.documentElement.style.setProperty("--code-size", state.fontSize + "px");
+      });
+
+      document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        downloadFile("index.html", fullHtml, "text/html;charset=utf-8");
+        showToast("Downloaded index.html — ready for GitHub Pages!");
+      });
+
+      renderNav();
+      renderMain();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+
+</body></html>
